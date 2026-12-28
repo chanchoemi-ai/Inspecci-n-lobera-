@@ -18,8 +18,8 @@ function generarPDF() {
   if (!window.jspdf) { alert('Abre la app 1 vez con internet para guardar el generador de PDF.'); return; }
   const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
   const ahora = new Date(), p2 = n => String(n).padStart(2, '0');
-  const fecha = `${p2(ahora.getDate())}/${p2(ahora.getMonth()+1)}/${ahora.getFullYear()}`;
-  const NAVY = [11, 37, 69], CORAL = [217, 79, 61], TEAL = [29, 91, 121], MIST = [244, 247, 250], INK = [30, 41, 59], MUTED = [100, 116, 139], LINE = [216, 224, 234];
+  const fecha = `${p2(ahora.getDate())}/${p2(ahora.month ? ahora.month : ahora.getMonth()+1)}/${ahora.getFullYear()}`;
+  const NAVY = [11, 37, 69], CORAL = [217, 79, 61], CORAL_DARK = [181, 56, 40], TEAL = [29, 91, 121], MIST = [244, 247, 250], INK = [30, 41, 59], MUTED = [100, 116, 139], LINE = [216, 224, 234];
 
   doc.setFillColor(...NAVY); doc.rect(0, 0, 210, 3.2, 'F'); doc.setFillColor(...CORAL); doc.rect(0, 3.2, 210, 0.8, 'F');
   dibujarLogoEmpresaPDF(doc, 12, 9);
@@ -30,17 +30,17 @@ function generarPDF() {
 
   const cardY = 29.5, cardH = 14.5;
   const fichas = [
-    { w: 50, lbl: 'CENTRO DE CULTIVO', val: state.centro || '-' },
-    { w: 52, lbl: 'PILOTO RESPONSABLE', val: state.piloto || '-' },
-    { w: 34, lbl: 'FECHA', val: fecha },
-    { w: 44, lbl: 'MODULOS / EVENTOS', val: `${state.modulos.map(m=>m.codigo).join(' y ')}  (${state.hallazgos.length} reg.)` }
+    { w: 48, lbl: 'CENTRO DE CULTIVO', val: state.centro || '-' },
+    { w: 48, lbl: 'PILOTO RESPONSABLE', val: state.piloto || '-' },
+    { w: 30, lbl: 'FECHA', val: fecha },
+    { w: 54, lbl: 'MODULOS / DIMENSION', val: `${state.modulos.map(m=>m.codigo).join(' y ')} • ${state.dimension}m (${state.hallazgos.length} reg.)` }
   ];
   let fx = 12;
   fichas.forEach(f => {
     doc.setFillColor(...MIST); doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.roundedRect(fx, cardY, f.w, cardH, 1.5, 1.5, 'FD');
     doc.setFillColor(...CORAL); doc.rect(fx, cardY + 2, 0.9, cardH - 4, 'F');
     doc.setTextColor(...MUTED); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.4); doc.text(f.lbl, fx + 3.2, cardY + 4.8);
-    doc.setTextColor(...INK); doc.setFontSize(9.2); doc.text(doc.splitTextToSize(f.val, f.w - 5)[0], fx + 3.2, cardY + 10.8);
+    doc.setTextColor(...INK); doc.setFontSize(8.8); doc.text(doc.splitTextToSize(f.val, f.w - 5)[0], fx + 3.2, cardY + 10.8);
     fx += f.w + 2;
   });
 
@@ -64,14 +64,14 @@ function generarPDF() {
     };
     drawHeader(y); y += 7.2;
     lista.forEach((h, rIdx) => {
-      const ubic = es30() ? h.relinga : `${CARAS.find(c=>c.id===h.cara).corta} - ${h.relinga}`;
+      const ubic = h.relinga || '-';
       const lUbic = doc.splitTextToSize(ubic, 68), lObs = doc.splitTextToSize(h.obs || '-', 42);
       const rowH = Math.max(7.2, Math.max(lUbic.length, lObs.length) * 3.8 + 3);
       if (y + rowH > 278) { doc.addPage(); y = 16; drawHeader(y); y += 7.2; }
       const curPage = doc.internal.getCurrentPageInfo().pageNumber;
       if (rIdx % 2 === 1) { doc.setFillColor(...MIST); doc.rect(12, y, 186, rowH, 'F'); }
       doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(12, y + rowH, 198, y + rowH);
-      doc.setFillColor(...(h.tipo === 'rotura' ? [200, 62, 55] : [217, 119, 6])); doc.circle(17.5, y + rowH / 2, 2.3, 'F');
+      doc.setFillColor(...(h.tipo === 'rotura' ? CORAL : [217, 119, 6])); doc.circle(17.5, y + rowH / 2, 2.3, 'F');
       doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.text(String(h.numero), 17.5, y + rowH / 2 + 0.8, { align: 'center' });
       doc.setTextColor(...INK); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text(lUbic, cols[1] + 2, y + 4.5);
       doc.setFont('helvetica', 'bold'); doc.text(h.subtipo, cols[2] + 2, y + 4.5);
@@ -83,69 +83,65 @@ function generarPDF() {
     y += 8;
   };
 
-  if (es30()) {
-    state.modulos.forEach((mod, idx) => {
-      if (idx > 0 && (y + 115 > 278 || y > 130)) { doc.addPage(); y = 16; }
-      const curPage = doc.internal.getCurrentPageInfo().pageNumber; modPageMap[mod.codigo] = curPage;
-      doc.setFillColor(...NAVY); doc.roundedRect(12, y - 3.8, 25, 6, 1.2, 1.2, 'F');
-      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.2); doc.text(`MODULO ${mod.codigo}`, 24.5, y + 0.2, { align: 'center' });
-      doc.setTextColor(...INK); doc.setFontSize(9.5); doc.text(`Jaulas ${mod.inicio} al ${mod.codigo + mod.cantidad}`, 40, y + 0.2); y += 4.5;
+  state.modulos.forEach((mod, idx) => {
+    if (idx > 0 && (y + 115 > 278 || y > 130)) { doc.addPage(); y = 16; }
+    const curPage = doc.internal.getCurrentPageInfo().pageNumber; modPageMap[mod.codigo] = curPage;
+    doc.setFillColor(...NAVY); doc.roundedRect(12, y - 3.8, 25, 6, 1.2, 1.2, 'F');
+    doc.setFillColor(...CORAL); doc.rect(12, y - 3.8, 1.1, 6, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.2); doc.text(`MODULO ${mod.codigo}`, 25, y + 0.2, { align: 'center' });
+    doc.setTextColor(...INK); doc.setFontSize(9.5); doc.text(`Jaulas ${mod.inicio} al ${mod.codigo + mod.cantidad}  (${state.dimension} m)`, 40, y + 0.2); y += 4.5;
 
-      const secs = mod.secs, totalCols = secs * 5, lx = 12, lw = 24, gx = 36, gw = 162, gh = 76, boxH = 5.5, gridY = y + boxH + 1.4, hPared = gh * (4/18), hFondo = gh * (10/18), secW = gw / secs;
-      for (let i = 0; i < secs; i++) {
-        const bx = gx + i * secW, byBot = gridY + gh + 1.4;
-        doc.setFillColor(...MIST); doc.setDrawColor(...TEAL); doc.setLineWidth(0.3);
-        doc.roundedRect(bx + 0.6, y, secW - 1.2, boxH, 0.8, 0.8, 'FD'); doc.roundedRect(bx + 0.6, byBot, secW - 1.2, boxH, 0.8, 0.8, 'FD');
-        doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.2);
-        doc.text(mod.impares[i] !== undefined ? String(mod.impares[i]) : '-', bx + secW/2, y + 3.9, { align: 'center' });
-        doc.text(mod.pares[i] !== undefined ? String(mod.pares[i]) : '-', bx + secW/2, byBot + 3.9, { align: 'center' });
-      }
-      doc.setFillColor(15, 76, 92); doc.roundedRect(lx + 1, gridY + hPared/2 - 4.5, lw - 3, 9, 1.5, 1.5, 'F'); doc.roundedRect(lx + 1, gridY + hPared + hFondo + hPared/2 - 4.5, lw - 3, 9, 1.5, 1.5, 'F');
-      doc.setTextColor(255, 255, 255); doc.setFontSize(6); doc.setFont('helvetica', 'bold');
-      doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared/2 - 0.8, { align: 'center' });
-      doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared + hFondo + hPared/2 - 0.8, { align: 'center' });
-      doc.setDrawColor(180, 123, 0); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.roundedRect(lx + 1, gridY + hPared + hFondo/2 - 4.5, lw - 3, 9, 1.5, 1.5, 'FD');
-      doc.setTextColor(140, 96, 0); doc.text('FONDO\nLOBERO', lx + lw/2 - 0.5, gridY + hPared + hFondo/2 - 0.8, { align: 'center' });
+    const secs = mod.secs, totalCols = secs * 5, lx = 12, lw = 24, gx = 36, gw = 162, gh = 76, boxH = 5.5, gridY = y + boxH + 1.4, hPared = gh * (4/18), hFondo = gh * (10/18), secW = gw / secs;
+    for (let i = 0; i < secs; i++) {
+      const bx = gx + i * secW, byBot = gridY + gh + 1.4;
+      doc.setFillColor(237, 244, 250); doc.setDrawColor(...TEAL); doc.setLineWidth(0.3);
+      doc.roundedRect(bx + 0.6, y, secW - 1.2, boxH, 0.8, 0.8, 'FD'); doc.roundedRect(bx + 0.6, byBot, secW - 1.2, boxH, 0.8, 0.8, 'FD');
+      doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.2);
+      doc.text(mod.impares[i] !== undefined ? String(mod.impares[i]) : '-', bx + secW/2, y + 3.9, { align: 'center' });
+      doc.text(mod.pares[i] !== undefined ? String(mod.pares[i]) : '-', bx + secW/2, byBot + 3.9, { align: 'center' });
+    }
 
-      doc.setFillColor(221, 243, 236); doc.rect(gx, gridY, gw, hPared, 'F'); doc.setFillColor(253, 232, 166); doc.rect(gx, gridY + hPared, gw, hFondo, 'F'); doc.setFillColor(221, 243, 236); doc.rect(gx, gridY + hPared + hFondo, gw, hPared, 'F');
-      doc.setDrawColor(100, 116, 139); doc.setLineWidth(0.18);
-      for (let c = 1; c < totalCols; c++) if (c % 5 !== 0) doc.line(gx + gw*(c/totalCols), gridY, gx + gw*(c/totalCols), gridY + gh);
-      for (let r = 1; r < 18; r++) if (r !== 4 && r !== 14) doc.line(gx, gridY + gh*(r/18), gx + gw, gridY + gh*(r/18));
-      doc.setDrawColor(...INK); doc.setLineWidth(0.5);
-      for (let s = 0; s <= secs; s++) doc.line(gx + gw*(s/secs), gridY, gx + gw*(s/secs), gridY + gh);
-      [0, hPared, hPared + hFondo, gh].forEach(dy => doc.line(gx, gridY + dy, gx + gw, gridY + dy));
-      doc.setFillColor(250, 204, 21); doc.setDrawColor(133, 77, 14); doc.setLineWidth(0.3); doc.rect(gx + gw*0.5 - 0.9, gridY, 1.8, gh, 'FD');
+    // Etiquetas laterales estilo Salmones Aysén
+    doc.setFillColor(...TEAL); doc.setDrawColor(...NAVY); doc.setLineWidth(0.25);
+    doc.roundedRect(lx + 1, gridY + hPared/2 - 4.5, lw - 3, 9, 1.5, 1.5, 'FD');
+    doc.roundedRect(lx + 1, gridY + hPared + hFondo + hPared/2 - 4.5, lw - 3, 9, 1.5, 1.5, 'FD');
+    doc.setTextColor(255, 255, 255); doc.setFontSize(6); doc.setFont('helvetica', 'bold');
+    doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared/2 - 0.8, { align: 'center' });
+    doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared + hFondo + hPared/2 - 0.8, { align: 'center' });
+    doc.setDrawColor(...CORAL); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.4);
+    doc.roundedRect(lx + 1, gridY + hPared + hFondo/2 - 4.5, lw - 3, 9, 1.5, 1.5, 'FD');
+    doc.setTextColor(...CORAL_DARK); doc.text('FONDO\nLOBERO', lx + lw/2 - 0.5, gridY + hPared + hFondo/2 - 0.8, { align: 'center' });
 
-      const listaMod = state.hallazgos.filter(h => h.modulo === mod.codigo);
-      listaMod.forEach(item => {
-        const mx = gx + item.x * gw, my = gridY + item.y * gh;
-        doc.setFillColor(...(item.tipo === 'rotura' ? [200, 62, 55] : [217, 119, 6])); doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.45); doc.circle(mx, my, 2.7, 'FD');
-        doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); doc.text(String(item.numero), mx, my + 0.85, { align: 'center' });
-        if (item.foto) linksPendientes.push({ page: curPage, x: mx - 3, y: my - 3, w: 6, h: 6, num: item.numero });
-      });
+    // Fondos del plano estilo Salmones Aysén
+    doc.setFillColor(220, 234, 244); doc.rect(gx, gridY, gw, hPared, 'F');
+    doc.setFillColor(252, 234, 230); doc.rect(gx, gridY + hPared, gw, hFondo, 'F');
+    doc.setFillColor(220, 234, 244); doc.rect(gx, gridY + hPared + hFondo, gw, hPared, 'F');
 
-      y = gridY + gh + boxH + 5;
-      doc.setFillColor(200, 62, 55); doc.circle(13.5, y - 0.8, 1.3, 'F'); doc.setTextColor(...MUTED); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.text('Rotura', 16.5, y);
-      doc.setFillColor(217, 119, 6); doc.circle(31, y - 0.8, 1.3, 'F'); doc.text('Resto naufrago', 34, y);
-      doc.setTextColor(...TEAL); doc.text('•  Haz clic en "Ver Foto" o en el numero del plano para abrir la fotografia.', 60, y); y += 6.5;
-      dibujarTablaModulo(listaMod, `Detalle de Eventos — Modulo ${mod.codigo}`);
+    // Malla secundaria y relingas
+    doc.setDrawColor(143, 170, 194); doc.setLineWidth(0.18);
+    for (let c = 1; c < totalCols; c++) if (c % 5 !== 0) doc.line(gx + gw*(c/totalCols), gridY, gx + gw*(c/totalCols), gridY + gh);
+    for (let r = 1; r < 18; r++) if (r !== 4 && r !== 14) doc.line(gx, gridY + gh*(r/18), gx + gw, gridY + gh*(r/18));
+    doc.setDrawColor(...NAVY); doc.setLineWidth(0.55);
+    for (let s = 0; s <= secs; s++) doc.line(gx + gw*(s/secs), gridY, gx + gw*(s/secs), gridY + gh);
+    [0, hPared, hPared + hFondo, gh].forEach(dy => doc.line(gx, gridY + dy, gx + gw, gridY + dy));
+
+    // Línea Central en Coral Salmones Aysén
+    doc.setFillColor(...CORAL); doc.setDrawColor(...NAVY); doc.setLineWidth(0.3); doc.rect(gx + gw*0.5 - 0.9, gridY, 1.8, gh, 'FD');
+
+    const listaMod = state.hallazgos.filter(h => h.modulo === mod.codigo);
+    listaMod.forEach(item => {
+      const mx = gx + item.x * gw, my = gridY + item.y * gh;
+      doc.setFillColor(...(item.tipo === 'rotura' ? CORAL : [217, 119, 6])); doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.5); doc.circle(mx, my, 2.7, 'FD');
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); doc.text(String(item.numero), mx, my + 0.85, { align: 'center' });
+      if (item.foto) linksPendientes.push({ page: curPage, x: mx - 3, y: my - 3, w: 6, h: 6, num: item.numero });
     });
-  } else {
-    const cw = 59, ch = 40;
-    CARAS.forEach((c, idx) => {
-      const col = idx % 3, row = Math.floor(idx / 3), cx = 12 + col * 63.5, cy = y + row * 48;
-      doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.text(c.corta, cx + cw/2, cy - 1.5, { align: 'center' });
-      doc.setDrawColor(...TEAL); doc.setLineWidth(0.4); doc.rect(cx, cy, cw, ch);
-      state.hallazgos.filter(h => h.cara === c.id).forEach(item => {
-        const mx = cx + item.x * cw, my = cy + item.y * ch;
-        doc.setFillColor(...(item.tipo === 'rotura' ? [200, 62, 55] : [217, 119, 6])); doc.circle(mx, my, 2.3, 'F');
-        doc.setTextColor(255, 255, 255); doc.setFontSize(6.5); doc.text(String(item.numero), mx, my + 0.8, { align: 'center' });
-        if (item.foto) linksPendientes.push({ page: 1, x: mx - 2.5, y: my - 2.5, w: 5, h: 5, num: item.numero });
-      });
-    });
-    y += 98;
-    state.modulos.forEach(mod => { modPageMap[mod.codigo] = 1; dibujarTablaModulo(state.hallazgos.filter(h => h.modulo === mod.codigo), `Detalle de Eventos — Modulo ${mod.codigo}`); });
-  }
+
+    y = gridY + gh + boxH + 5;
+    doc.setFillColor(...CORAL); doc.circle(13.5, y - 0.8, 1.3, 'F'); doc.setTextColor(...MUTED); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.text('Rotura', 16.5, y);
+    doc.setFillColor(217, 119, 6); doc.circle(31, y - 0.8, 1.3, 'F'); doc.text('Resto naufrago', 34, y);
+    doc.setTextColor(...TEAL); doc.text('•  Haz clic en "Ver Foto" o en el numero del plano para abrir la fotografia.', 60, y); y += 6.5;
+    dibujarTablaModulo(listaMod, `Detalle de Eventos — Modulo ${mod.codigo}`);
+  });
 
   const conFotos = state.hallazgos.filter(h => h.foto), fotoPages = {};
   if (conFotos.length > 0) {
@@ -182,7 +178,7 @@ function generarPDF() {
   }
 
   if (ultimoPdf && ultimoPdf.url) URL.revokeObjectURL(ultimoPdf.url);
-  const blob = doc.output('blob'), nombre = `Informe_Lobera_${state.centro.replace(/\s+/g,'_')}.pdf`;
+  const blob = doc.output('blob'), nombre = `Informe_Lobera_${(state.centro || 'Centro').replace(/\s+/g,'_')}.pdf`;
   ultimoPdf = { blob, nombre, url: URL.createObjectURL(blob) };
   document.getElementById('pdfNombreArchivo').textContent = nombre;
   document.getElementById('pdfEstadoMsg').classList.add('hidden');
