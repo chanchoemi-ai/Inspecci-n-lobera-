@@ -95,14 +95,18 @@
     .jaula-box.vacia { background: #f8fafc; border: 1px dashed #cbd5e1; color: #94a3b8; }
     canvas.plano-canvas { display: block; cursor: crosshair; touch-action: manipulation; margin: 2px 0; }
 
-    /* Listado de eventos por módulo debajo de cada plano */
     .eventos-modulo { margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed #cbd5e1; }
     .eventos-titulo { font-size: 13.5px; font-weight: 800; color: #0f172a; margin-bottom: 8px; display: flex; justify-content: space-between; }
     .eventos-vacio { font-size: 13px; color: #64748b; background: #f8fafc; border-radius: 8px; padding: 10px; text-align: center; }
-    .item-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 10px; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+    .item-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 10px;
+      margin-bottom: 6px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .item-card:active { background: #e0f2fe; }
     .num-circle { width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 7px; flex-shrink: 0; }
     .btn-del { background: none; border: none; color: #dc2626; font-size: 20px; cursor: pointer; padding: 4px 6px; }
+    .edit-hint { font-size: 11px; color: #64748b; margin-top: 2px; }
 
     .leyenda { display: flex; justify-content: center; gap: 16px; margin: 4px 0 14px; font-size: 13px; flex-wrap: wrap; }
     .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 5px; }
@@ -211,7 +215,7 @@
     </div>
   </div>
 
-  <!-- MODAL HALLAZGO -->
+  <!-- MODAL HALLAZGO (CREAR O EDITAR) -->
   <div id="modalBg" class="modal-bg">
     <div class="modal">
       <h2 style="margin:0 0 4px;" id="modalTitulo">Nuevo Hallazgo #1</h2>
@@ -254,7 +258,7 @@
 
       <div style="display:flex; gap:10px; margin-top:18px;">
         <button type="button" class="btn btn-sec" style="flex:1; padding:14px;" onclick="cerrarModal()">Cancelar</button>
-        <button type="button" class="btn btn-verde" style="flex:2;" onclick="guardarHallazgo()">GUARDAR PUNTO</button>
+        <button type="button" id="btnGuardarModal" class="btn btn-verde" style="flex:2;" onclick="guardarHallazgo()">GUARDAR PUNTO</button>
       </div>
     </div>
   </div>
@@ -264,7 +268,7 @@
     centro: '', cantModulos: 2, cant100: 0, cant200: 0,
     modulos: [], dimension: '30x30', caraActual: 'cara1', jaulaActual: '101', hallazgos: []
   };
-  let draft = { modulo: 100, x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
+  let draft = { editIndex: null, modulo: 100, x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
 
   const CARAS = [
     { id: 'cara1', corta: 'Cara 1', full: 'Cara 1 (Pasillo / Norte)' },
@@ -364,16 +368,16 @@
       body = lista.map(h => {
         const idxGlobal = state.hallazgos.indexOf(h);
         const col = h.tipo === 'rotura' ? '#b91c1c' : '#c2410c';
-        return `<div class="item-card">
+        return `<div class="item-card" onclick="editarHallazgo(${idxGlobal})">
           <div class="num-circle" style="background:${col};">${h.numero}</div>
           <div style="flex:1; min-width:0;">
             <div style="font-weight:700; font-size:14.5px;">${h.subtipo}</div>
             <div style="font-size:12.5px; color:#475569;">${h.relinga}</div>
             ${h.obs ? `<div style="font-size:12.5px; margin-top:2px;">Obs: ${h.obs}</div>` : ''}
-            ${h.foto ? `<div style="font-size:11.5px; color:#0369a1; font-weight:700; margin-top:2px;">📷 Foto adjunta para PDF</div>` : ''}
+            ${h.foto ? `<div style="font-size:11.5px; color:#0369a1; font-weight:700; margin-top:2px;">📷 Foto adjunta (toca para editar)</div>` : `<div class="edit-hint">Toca aquí para agregar foto o nota</div>`}
           </div>
           ${h.foto ? `<img src="${h.foto}" class="thumb" />` : ''}
-          <button class="btn-del" onclick="eliminarHallazgo(${idxGlobal})">🗑️</button>
+          <button class="btn-del" onclick="event.stopPropagation(); eliminarHallazgo(${idxGlobal})">🗑️</button>
         </div>`;
       }).join('');
     }
@@ -603,12 +607,36 @@
   }
 
   function abrirModal(modCodigo, nx, ny) {
-    draft = { modulo: modCodigo, x: nx, y: ny, relinga: detectarUbicacion(modCodigo, nx, ny), tipo: 'rotura', subtipo: 'Tacho', foto: null };
+    draft = { editIndex: null, modulo: modCodigo, x: nx, y: ny, relinga: detectarUbicacion(modCodigo, nx, ny), tipo: 'rotura', subtipo: 'Tacho', foto: null };
     document.getElementById('modalTitulo').textContent = `Nuevo Hallazgo #${state.hallazgos.length + 1}`;
     document.getElementById('modalUbicacion').textContent = `Módulo ${modCodigo} • ${draft.relinga}`;
+    document.getElementById('btnGuardarModal').textContent = 'GUARDAR PUNTO';
     document.getElementById('obsInput').value = '';
     quitarFoto();
     setTipo('rotura');
+    marcarChipSubtipo('Tacho');
+    document.getElementById('modalBg').classList.add('open');
+  }
+
+  function editarHallazgo(idx) {
+    const h = state.hallazgos[idx];
+    if (!h) return;
+    draft = {
+      editIndex: idx, modulo: h.modulo, x: h.x, y: h.y, relinga: h.relinga,
+      tipo: h.tipo, subtipo: h.tipo === 'resto' ? h.subtipo : 'Tacho', foto: h.foto
+    };
+    document.getElementById('modalTitulo').textContent = `Editar Hallazgo #${h.numero}`;
+    document.getElementById('modalUbicacion').textContent = `Módulo ${h.modulo} • ${h.relinga}`;
+    document.getElementById('btnGuardarModal').textContent = 'GUARDAR CAMBIOS';
+    document.getElementById('obsInput').value = h.obs || '';
+    setTipo(h.tipo);
+    marcarChipSubtipo(draft.subtipo);
+    if (h.foto) {
+      document.getElementById('fotoPreview').src = h.foto;
+      document.getElementById('previewWrap').classList.remove('hidden');
+    } else {
+      quitarFoto();
+    }
     document.getElementById('modalBg').classList.add('open');
   }
 
@@ -621,10 +649,15 @@
     document.getElementById('subtipoBox').classList.toggle('hidden', t === 'rotura');
   }
 
+  function marcarChipSubtipo(val) {
+    document.querySelectorAll('#chipsResto .chip').forEach(c => {
+      c.classList.toggle('active', c.textContent.trim() === val);
+    });
+  }
+
   function setSubtipo(btn, val) {
     draft.subtipo = val;
-    document.querySelectorAll('#chipsResto .chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
+    marcarChipSubtipo(val);
   }
 
   function cargarFoto(ev) {
@@ -651,13 +684,24 @@
   function quitarFoto() { draft.foto = null; document.getElementById('previewWrap').classList.add('hidden'); }
 
   function guardarHallazgo() {
-    state.hallazgos.push({
-      numero: state.hallazgos.length + 1,
-      modulo: draft.modulo, cara: state.caraActual, jaula: state.jaulaActual,
-      x: draft.x, y: draft.y, relinga: draft.relinga,
-      tipo: draft.tipo, subtipo: draft.tipo === 'rotura' ? 'Rotura' : draft.subtipo,
-      obs: document.getElementById('obsInput').value.trim(), foto: draft.foto
-    });
+    const obsVal = document.getElementById('obsInput').value.trim();
+    const subVal = draft.tipo === 'rotura' ? 'Rotura' : draft.subtipo;
+
+    if (draft.editIndex !== null && state.hallazgos[draft.editIndex]) {
+      const item = state.hallazgos[draft.editIndex];
+      item.tipo = draft.tipo;
+      item.subtipo = subVal;
+      item.obs = obsVal;
+      item.foto = draft.foto;
+    } else {
+      state.hallazgos.push({
+        numero: state.hallazgos.length + 1,
+        modulo: draft.modulo, cara: state.caraActual, jaula: state.jaulaActual,
+        x: draft.x, y: draft.y, relinga: draft.relinga,
+        tipo: draft.tipo, subtipo: subVal,
+        obs: obsVal, foto: draft.foto
+      });
+    }
     cerrarModal(); renderUI();
   }
 
@@ -676,7 +720,6 @@
     const p2 = n => String(n).padStart(2, '0');
     const fecha = `${p2(ahora.getDate())}/${p2(ahora.getMonth()+1)}/${ahora.getFullYear()} ${p2(ahora.getHours())}:${p2(ahora.getMinutes())}`;
 
-    // Encabezado general
     doc.setFillColor(14, 116, 144);
     doc.roundedRect(12, 12, 186, 26, 2, 2, 'F');
     doc.setTextColor(255,255,255); doc.setFontSize(14); doc.setFont(undefined,'bold');
@@ -740,7 +783,6 @@
 
     if (es30()) {
       state.modulos.forEach((mod, idx) => {
-        // Si es el segundo módulo, pasa a página limpia si no cabe cómodo plano + tabla
         if (idx > 0 && y + 115 > 282) { doc.addPage(); y = 16; }
         else if (idx > 0 && y > 130) { doc.addPage(); y = 16; }
 
@@ -813,7 +855,6 @@
         doc.text('Rojo = Rotura  |  Naranjo = Resto naufrago  |  Clic en "Ver Foto" o en el numero del plano para abrir la foto.', 12, y);
         y += 6;
 
-        // Tabla de eventos propia de este módulo inmediatamente debajo de su plano
         dibujarTablaModulo(listaMod, `Detalle de Eventos - Modulo ${mod.codigo}`);
       });
     } else {
@@ -840,7 +881,6 @@
       });
     }
 
-    // Todas las fotos juntas al final
     const conFotos = state.hallazgos.filter(h => h.foto);
     const fotoPages = {};
     if (conFotos.length > 0) {
