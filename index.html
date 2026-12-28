@@ -5,290 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Salmones Aysén • Inspección Red Lobera</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./estilos.css" />
   <meta name="theme-color" content="#0B2545" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <style>
-    :root {
-      --navy: #0B2545;
-      --fjord: #1D5B79;
-      --coral: #D94F3D;
-      --coral-dark: #B53828;
-      --bg-base: #EBF1F7;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
-    body {
-      margin: 0; min-height: 100vh; color: #0f172a;
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(29, 91, 121, 0.16) 0%, transparent 42%),
-        radial-gradient(circle at 88% 24%, rgba(217, 79, 61, 0.11) 0%, transparent 38%),
-        linear-gradient(160deg, #E2EBF4 0%, #EEF4F9 52%, #F6F9FC 100%);
-      background-attachment: fixed;
-    }
-
-    .hero-aysen {
-      position: relative; width: 100%; height: 210px; overflow: hidden;
-      background: linear-gradient(145deg, #071930 0%, #0B2545 50%, #1D5B79 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px 18px 42px; text-align: center;
-    }
-    .hero-bg-photo {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45;
-    }
-    .hero-svg-art {
-      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
-    }
-    .hero-gradient-down {
-      position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(
-        180deg,
-        rgba(7, 25, 48, 0.15) 0%,
-        rgba(11, 37, 69, 0.45) 55%,
-        rgba(235, 241, 247, 0.92) 93%,
-        var(--bg-base) 100%
-      );
-    }
-    .hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
-    .hero-brand-title {
-      margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 0.8px; color: #fff;
-      text-shadow: 0 3px 14px rgba(7,25,48,0.65);
-    }
-    .hero-brand-title span { color: #F26B5B; }
-    .hero-brand-sub {
-      margin-top: 6px; font-size: 13.5px; font-weight: 600; color: rgba(241,245,249,0.92);
-      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
-    }
-    .offline-pill {
-      position: absolute; top: 12px; right: 12px; z-index: 4;
-      font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 20px;
-      background: rgba(255,255,255,0.18); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.38); color: #fff; white-space: nowrap;
-    }
-    .offline-pill.ok { background: rgba(22,163,74,0.32); border-color: rgba(134,239,172,0.65); color: #DCFCE7; }
-
-    header {
-      position: sticky; top: 0; z-index: 30;
-      background: linear-gradient(135deg, rgba(11,37,69,0.86), rgba(29,91,121,0.78));
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border-bottom: 2px solid rgba(217,79,61,0.85);
-      box-shadow: 0 8px 24px rgba(11,37,69,0.18), inset 0 1px 0 rgba(255,255,255,0.22);
-      color: #fff; padding: 13px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .hdr-brand { display: flex; align-items: center; gap: 10px; }
-    .hdr-glass-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(145deg, rgba(217,79,61,0.9), rgba(181,56,40,0.92));
-      border: 1px solid rgba(255,255,255,0.42);
-      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800;
-      box-shadow: 0 4px 12px rgba(217,79,61,0.35), inset 0 1px 0 rgba(255,255,255,0.45);
-    }
-    header h1 { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; color: #fff; }
-    header small { display: block; color: rgba(226,232,240,0.92); font-size: 12px; margin-top: 1px; font-weight: 600; }
-
-    .container { max-width: 840px; margin: 0 auto; padding: 14px; }
-    .container.hero-overlap { margin-top: -32px; position: relative; z-index: 6; }
-    .container.con-footer { padding-bottom: 86px; }
-    .card {
-      background: rgba(255,255,255,0.78);
-      backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid rgba(255,255,255,0.94);
-      border-radius: 18px; padding: 18px;
-      box-shadow: 0 10px 28px rgba(11,37,69,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
-      margin-bottom: 14px;
-    }
-    .info-box {
-      background: linear-gradient(135deg, rgba(11,37,69,0.07), rgba(29,91,121,0.09));
-      border: 1px solid rgba(29,91,121,0.22); border-left: 3.5px solid var(--coral);
-      color: var(--navy); padding: 11px 14px; border-radius: 11px; font-weight: 700; margin-bottom: 14px; font-size: 14px;
-    }
-    .resume-box {
-      background: rgba(220,252,231,0.82); border: 1px solid rgba(134,239,172,0.9);
-      padding: 12px 14px; border-radius: 12px; margin-bottom: 16px;
-    }
-    label { display: block; font-weight: 700; margin: 13px 0 6px; font-size: 15px; color: var(--navy); }
-    input[type="text"], input[type="number"], select, textarea {
-      width: 100%; padding: 12px 14px; font-size: 16px; border: 1.5px solid #cbd5e1;
-      border-radius: 11px; background: rgba(255,255,255,0.92); color: #0f172a;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none; border-color: var(--fjord); box-shadow: 0 0 0 3px rgba(29,91,121,0.15);
-    }
-
-    .btn, .tab, .tipo-btn, .chip {
-      position: relative; overflow: hidden;
-      backdrop-filter: blur(14px) saturate(180%);
-      -webkit-backdrop-filter: blur(14px) saturate(180%);
-      transition: transform .12s ease, filter .15s ease, box-shadow .15s ease;
-    }
-    .btn::before, .tab::before, .tipo-btn::before, .chip::before {
-      content: ""; position: absolute; top: 1px; left: 2px; right: 2px; height: 48%;
-      background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.03) 100%);
-      border-radius: inherit; pointer-events: none;
-    }
-    .btn:hover, .tab:hover, .tipo-btn:hover, .chip:hover { filter: brightness(1.06); }
-    .btn:active, .tab:active, .tipo-btn:active, .chip:active { transform: scale(0.985); }
-
-    .btn {
-      width: 100%; padding: 15px; font-size: 16.5px; font-weight: 700; border-radius: 14px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .btn-verde {
-      background: linear-gradient(145deg, rgba(29,91,121,0.90), rgba(11,37,69,0.95));
-      border: 1px solid rgba(186,230,253,0.45); color: #fff;
-      box-shadow: 0 8px 22px rgba(11,37,69,0.28), inset 0 1px 1px rgba(255,255,255,0.48), inset 0 -2px 5px rgba(7,25,48,0.3);
-    }
-    .btn-azul {
-      background: linear-gradient(145deg, rgba(217,79,61,0.90), rgba(181,56,40,0.95));
-      border: 1px solid rgba(254,202,202,0.55); color: #fff;
-      box-shadow: 0 8px 24px rgba(217,79,61,0.32), inset 0 1px 1px rgba(255,255,255,0.52), inset 0 -2px 5px rgba(127,29,29,0.28);
-    }
-    .btn-sec {
-      background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(226,232,240,0.65));
-      border: 1px solid rgba(255,255,255,0.95);
-      box-shadow: 0 4px 14px rgba(11,37,69,0.10), inset 0 1px 1px rgba(255,255,255,0.95);
-      color: var(--navy); padding: 8px 13px; font-size: 13px; width: auto; border-radius: 11px; white-space: nowrap;
-    }
-    .solo-pc { display: none; }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: rgba(255,255,255,0.55); border-bottom: 1px solid rgba(255,255,255,0.8); }
-    .tab {
-      padding: 10px 14px; border-radius: 11px; font-weight: 700; font-size: 14px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.82), rgba(226,232,240,0.62));
-      border: 1px solid rgba(255,255,255,0.92); color: var(--navy); cursor: pointer; white-space: nowrap;
-      box-shadow: 0 3px 8px rgba(11,37,69,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
-    }
-    .tab.active {
-      background: linear-gradient(145deg, rgba(29,91,121,0.9), rgba(11,37,69,0.95));
-      border: 1px solid rgba(186,230,253,0.5); color: #fff;
-      box-shadow: 0 6px 14px rgba(11,37,69,0.28), inset 0 1px 1px rgba(255,255,255,0.48);
-    }
-    .aviso {
-      background: rgba(255,255,255,0.65); backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(203,213,225,0.7);
-      color: var(--navy); text-align: center; padding: 8px 12px; font-size: 13px; font-weight: 600;
-    }
-
-    .modulo-card {
-      background: rgba(255,255,255,0.84);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255,255,255,0.95);
-      border-radius: 16px; padding: 12px; margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(11,37,69,0.07), inset 0 1px 0 rgba(255,255,255,0.95); min-width: 0;
-    }
-    .modulo-hdr {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 4px 4px 9px; border-bottom: 1px solid #dce4ee; margin-bottom: 9px;
-    }
-    .modulo-badge {
-      background: linear-gradient(135deg, rgba(11,37,69,0.92), rgba(29,91,121,0.92));
-      border: 1px solid rgba(255,255,255,0.35); color: #fff;
-      box-shadow: 0 3px 10px rgba(11,37,69,0.22), inset 0 1px 0 rgba(255,255,255,0.35);
-      font-weight: 800; font-size: 13px; padding: 5px 11px; border-radius: 9px;
-      border-left: 3px solid var(--coral);
-    }
-    .modulo-sub { font-size: 12.5px; font-weight: 700; color: #475569; }
-
-    .plano-outer { display: flex; gap: 6px; align-items: stretch; }
-    .labels-col { width: 64px; flex-shrink: 0; display: flex; flex-direction: column; }
-    .labels-pad { height: 26px; flex-shrink: 0; }
-    .labels-mid { flex: 1; display: flex; flex-direction: column; }
-    .lbl-pared { height: 22.22%; display: flex; align-items: center; justify-content: center; }
-    .lbl-fondo { height: 55.56%; display: flex; align-items: center; justify-content: center; border-right: 2px solid #C99A18; padding-right: 3px; }
-    .badge-pared { background: #0F4C5C; color: #fff; font-size: 8px; font-weight: 700; text-align: center; padding: 4px 2px; border-radius: 5px; line-height: 1.15; width: 100%; }
-    .badge-fondo { background: #fff; color: #8C6400; border: 1.5px solid #C99A18; font-size: 8px; font-weight: 700; text-align: center; padding: 5px 2px; border-radius: 5px; line-height: 1.15; width: 100%; }
-    .plano-scroll { flex: 1; overflow-x: auto; min-width: 0; }
-    .jaulas-row { display: grid; gap: 2px; height: 24px; align-items: center; }
-    .jaula-box { background: #F0F5FA; border: 1.5px solid var(--fjord); color: var(--navy); font-weight: 800; font-size: 11.5px; text-align: center; padding: 2px 1px; border-radius: 4px; }
-    .jaula-box.vacia { background: #f8fafc; border: 1px dashed #cbd5e1; color: #94a3b8; }
-    canvas.plano-canvas { display: block; cursor: crosshair; touch-action: manipulation; margin: 2px 0; }
-
-    .eventos-modulo { margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed #cbd5e1; }
-    .eventos-titulo { font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: flex; justify-content: space-between; }
-    .eventos-vacio { font-size: 13px; color: #64748b; background: rgba(244,247,250,0.85); border-radius: 9px; padding: 10px; text-align: center; border: 1px solid #e2e8f0; }
-    .item-card {
-      background: rgba(248,250,252,0.9); border: 1px solid #dce4ee; border-radius: 11px; padding: 9px 10px;
-      margin-bottom: 6px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: background .15s, border-color .15s;
-    }
-    .item-card:hover { background: #f0f7ff; border-color: var(--fjord); }
-    .item-card:active { background: #e0eef9; }
-    .num-circle { width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 7px; flex-shrink: 0; }
-    .btn-del { background: none; border: none; color: #dc2626; font-size: 20px; cursor: pointer; padding: 4px 6px; }
-    .edit-hint { font-size: 11px; color: #64748b; margin-top: 2px; }
-
-    .leyenda { display: flex; justify-content: center; gap: 18px; margin: 4px 0 14px; font-size: 13px; flex-wrap: wrap; color: var(--navy); font-weight: 600; }
-    .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 5px; }
-    .footer-pdf { position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 14px; background: rgba(255,255,255,0.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid rgba(255,255,255,0.92); z-index: 25; }
-    .footer-pdf .btn { max-width: 812px; margin: 0 auto; }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(11,37,69,.58); backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
-    .modal-bg.open { display: flex; }
-    .modal { background: rgba(255,255,255,0.94); backdrop-filter: blur(20px); width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 90vh; overflow-y: auto; border: 1px solid rgba(255,255,255,0.95); }
-    .tipo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-    .tipo-btn {
-      padding: 14px 8px; border-radius: 13px; font-weight: 700; font-size: 14px; cursor: pointer; text-align: center;
-      background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(241,245,249,0.72));
-      border: 1.5px solid rgba(203,213,225,0.9); color: var(--navy);
-      box-shadow: 0 4px 10px rgba(11,37,69,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
-    }
-    .tipo-btn.sel-rotura {
-      background: linear-gradient(145deg, rgba(217,79,61,0.90), rgba(168,42,29,0.95));
-      border-color: rgba(254,202,202,0.68); color: #fff;
-      box-shadow: 0 6px 18px rgba(217,79,61,0.34), inset 0 1px 1px rgba(255,255,255,0.52);
-    }
-    .tipo-btn.sel-resto {
-      background: linear-gradient(145deg, rgba(217,119,6,0.90), rgba(180,83,9,0.95));
-      border-color: rgba(254,215,170,0.68); color: #fff;
-      box-shadow: 0 6px 18px rgba(217,119,6,0.30), inset 0 1px 1px rgba(255,255,255,0.52);
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .chip {
-      padding: 8px 14px; border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 14px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(241,245,249,0.68));
-      border: 1.5px solid rgba(203,213,225,0.9); color: #1e293b;
-      box-shadow: 0 3px 8px rgba(11,37,69,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
-    }
-    .chip.active {
-      background: linear-gradient(145deg, rgba(217,119,6,0.90), rgba(180,83,9,0.95));
-      border-color: rgba(254,215,170,0.68); color: #fff;
-      box-shadow: 0 5px 14px rgba(217,119,6,0.28), inset 0 1px 1px rgba(255,255,255,0.52);
-    }
-    .foto-preview { width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; margin-top: 10px; }
-    .pdf-msg { margin-top: 10px; font-size: 13px; font-weight: 700; color: #166534; text-align: center; }
-    .hidden { display: none !important; }
-
-    @media (min-width: 700px) {
-      .modal-bg { align-items: center; padding: 20px; }
-      .modal { border-radius: 20px; box-shadow: 0 24px 60px rgba(11,37,69,0.28); }
-    }
-
-    @media (min-width: 960px) {
-      .hero-aysen { height: 245px; }
-      .hero-brand-title { font-size: 34px; }
-      header { padding: 14px 32px; }
-      .solo-pc { display: inline-flex; }
-      .footer-pdf { display: none; }
-      #pantallaPiloto .container { max-width: 540px; }
-      #pantallaPiloto .card { padding: 26px 28px; }
-      #pantallaDatos .container { max-width: 700px; margin-top: 26px; }
-      #pantallaDatos .card { padding: 26px 28px; }
-      .form-grid-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-      .form-grid-pc label { margin-top: 4px; }
-      .form-full { grid-column: 1 / -1; }
-      #pantallaPlano .container { max-width: 1420px; padding: 18px 28px 34px; }
-      .modulos-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-      .modulos-grid-2 .modulo-card { margin-bottom: 0; }
-      .modulo-split { display: grid; grid-template-columns: 1.65fr 1fr; gap: 20px; align-items: start; }
-      .modulo-split .eventos-modulo {
-        margin-top: 0; padding-top: 0; border-top: none;
-        border-left: 1.5px dashed #cbd5e1; padding-left: 18px;
-        max-height: 430px; overflow-y: auto;
-      }
-      .otros-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
-    }
-  </style>
 </head>
 <body>
 
@@ -296,23 +16,14 @@
   <div id="pantallaPiloto">
     <div class="hero-aysen">
       <svg class="hero-svg-art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="skyG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#071930"/>
-            <stop offset="55%" stop-color="#0B2545"/>
-            <stop offset="100%" stop-color="#1D5B79"/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id="skyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#071930"/><stop offset="55%" stop-color="#0B2545"/><stop offset="100%" stop-color="#1D5B79"/></linearGradient></defs>
         <rect width="1200" height="400" fill="url(#skyG)"/>
         <path d="M0 270 L160 155 L310 235 L500 120 L690 225 L880 135 L1060 215 L1200 150 L1200 400 L0 400 Z" fill="#0F3558" opacity="0.72"/>
         <path d="M0 300 L220 205 L430 275 L640 185 L860 265 L1050 195 L1200 250 L1200 400 L0 400 Z" fill="#164A6B" opacity="0.65"/>
       </svg>
-
       <img src="./portada-empresa.jpg" class="hero-bg-photo" onerror="this.style.display='none'" alt="" />
       <div class="hero-gradient-down"></div>
-
       <span id="offlineStatus" class="offline-pill">⏳ Cargando offline...</span>
-
       <div class="hero-content">
         <h1 class="hero-brand-title">SALMONES <span>AYSÉN</span></h1>
         <div class="hero-brand-sub">Inspección Técnica de Redes Loberas</div>
@@ -328,9 +39,7 @@
             <button type="button" class="btn btn-sec" onclick="limpiarInspeccionGuardada()">Nueva</button>
           </div>
         </div>
-
         <div class="info-box">Paso 1: Selecciona el piloto a cargo de la inspección.</div>
-
         <label for="pilotoSelect">Piloto</label>
         <select id="pilotoSelect">
           <option value="" disabled selected>Selecciona un piloto...</option>
@@ -345,9 +54,131 @@
           <option value="Ignacio Silva">Ignacio Silva</option>
           <option value="Patricio Herrera">Patricio Herrera</option>
         </select>
+        <div style="margin-top:22px;"><button type="button" class="btn btn-verde" onclick="irADatosCentro()">SIGUIENTE</button></div>
+      </div>
+    </div>
+  </div>
 
-        <div style="margin-top:22px;">
-          <button class="btn btn-verde" onclick="irADatosCentro()">SIGUIENTE</button>
+  <!-- PANTALLA 1: DATOS DEL CENTRO -->
+  <div id="pantallaDatos" class="hidden">
+    <header>
+      <div class="hdr-brand">
+        <div class="hdr-glass-icon">SA</div>
+        <div><h1>Salmones Aysén • Red Lobera</h1><small id="hdrPilotoDatos">Piloto: -</small></div>
+      </div>
+      <button type="button" class="btn btn-sec" onclick="volverAPiloto()">Cambiar piloto</button>
+    </header>
+    <div class="container">
+      <div class="card">
+        <div class="info-box">Paso 2: Completa los datos del centro, módulos y jaulas.</div>
+        <div class="form-grid-pc">
+          <div><label for="centro">Centro de Cultivo</label><input type="text" id="centro" placeholder="Ej: Lamahue" /></div>
+          <div>
+            <label for="cantModulos">Cantidad de Módulos del Centro</label>
+            <select id="cantModulos" onchange="onCambioCantModulos()"><option value="1">1</option><option value="2" selected>2</option></select>
+          </div>
+          <div><label id="lblJaulas100" for="cantJaulas100">Números de Jaulas - Módulo 100</label><input type="number" id="cantJaulas100" min="1" max="30" placeholder="Ej: 10" /></div>
+          <div id="wrapJaulas200"><label for="cantJaulas200">Números de Jaulas - Módulo 200</label><input type="number" id="cantJaulas200" min="1" max="30" placeholder="Ej: 10" /></div>
+          <div class="form-full">
+            <label for="dimension">Dimensión de la Jaula</label>
+            <select id="dimension"><option value="30x30" selected>30x30 metros</option><option value="40x40">40x40 metros</option><option value="20x20">20x20 metros</option></select>
+          </div>
+        </div>
+        <div style="margin-top:22px;"><button type="button" class="btn btn-verde" onclick="irAlPlano()">IR AL PLANO DE LA RED</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 2: PLANO Y EVENTOS -->
+  <div id="pantallaPlano" class="hidden">
+    <header>
+      <div class="hdr-brand">
+        <div class="hdr-glass-icon">📋</div>
+        <div><h1 id="hdrTitulo">Centro</h1><small id="hdrSub">Piloto</small></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="btn btn-azul solo-pc" onclick="generarPDF()" style="width:auto; padding:9px 16px; font-size:13.5px; border-radius:11px;">📄 GENERAR INFORME PDF</button>
+        <button type="button" class="btn btn-sec" onclick="volverADatos()">Editar datos</button>
+      </div>
+    </header>
+    <div id="avisoTexto" class="aviso"></div>
+    <div class="container con-footer">
+      <div class="leyenda">
+        <span><span class="dot" style="background:#D94F3D;"></span>Rotura</span>
+        <span><span class="dot" style="background:#D97706;"></span>Resto Náufrago</span>
+        <span><span class="dot" style="background:#0B2545;"></span>Con foto</span>
+      </div>
+      <div id="modulosContainer30"></div>
+      <div id="otrosPlanosWrap" class="hidden">
+        <div class="otros-grid">
+          <div class="card" style="padding:12px;">
+            <label for="jaulaSelect" style="margin:0 0 6px; font-size:14px;">Jaula seleccionada:</label>
+            <select id="jaulaSelect" onchange="state.jaulaActual=this.value; renderOtrosPlanos();" style="padding:9px; font-size:15px;"></select>
+            <div id="tabsCaras" class="tabs" style="padding:10px 0 4px; border:none; background:none;"></div>
+            <canvas id="planoCanvasOtros" class="plano-canvas" style="width:100%; border:2px solid var(--fjord); border-radius:10px;"></canvas>
+          </div>
+          <div id="listasOtrosModulos"></div>
         </div>
       </div>
- 
+    </div>
+    <div class="footer-pdf"><button type="button" class="btn btn-azul" onclick="generarPDF()">GENERAR INFORME PDF</button></div>
+  </div>
+
+  <!-- MODAL HALLAZGO -->
+  <div id="modalBg" class="modal-bg">
+    <div class="modal">
+      <h2 style="margin:0 0 4px; color:var(--navy);" id="modalTitulo">Nuevo Hallazgo #1</h2>
+      <div id="modalUbicacion" style="color:var(--coral); font-weight:700; font-size:14px; margin-bottom:14px;"></div>
+      <label>¿Qué encontraste?</label>
+      <div class="tipo-grid">
+        <button type="button" id="btnTipoRotura" class="tipo-btn sel-rotura" onclick="setTipo('rotura')">⚠️ ROTURA</button>
+        <button type="button" id="btnTipoResto" class="tipo-btn" onclick="setTipo('resto')">⚓ RESTO NÁUFRAGO</button>
+      </div>
+      <div id="subtipoBox" class="hidden">
+        <label>Tipo de resto náufrago:</label>
+        <div class="chips" id="chipsResto">
+          <button type="button" class="chip active" onclick="setSubtipo(this,'Tacho')">Tacho</button>
+          <button type="button" class="chip" onclick="setSubtipo(this,'Baranda')">Baranda</button>
+          <button type="button" class="chip" onclick="setSubtipo(this,'Cabo / Cuerda')">Cabo / Cuerda</button>
+          <button type="button" class="chip" onclick="setSubtipo(this,'Otro resto')">Otro resto</button>
+        </div>
+      </div>
+      <label for="obsInput">Observación breve (opcional)</label>
+      <textarea id="obsInput" rows="2" placeholder="Ej: Rotura de 40 cm / Tacho atrapado en relinga"></textarea>
+      <label>Foto de respaldo (opcional, saldrá en el PDF con hipervínculo)</label>
+      <div style="display:flex; gap:8px;">
+        <label class="btn btn-sec" style="flex:1; margin:0; text-align:center; padding:12px;">📷 Tomar Foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="cargarFoto(event)" /></label>
+        <label class="btn btn-sec" style="flex:1; margin:0; text-align:center; padding:12px;">🖼️ Galería<input type="file" accept="image/*" class="hidden" onchange="cargarFoto(event)" /></label>
+      </div>
+      <div id="previewWrap" class="hidden" style="position:relative;">
+        <img id="fotoPreview" class="foto-preview" />
+        <button type="button" onclick="quitarFoto()" style="position:absolute; top:16px; right:8px; background:#000a; color:#fff; border:none; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer;">✕</button>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" class="btn btn-sec" style="flex:1; padding:14px;" onclick="cerrarModal()">Cancelar</button>
+        <button type="button" id="btnGuardarModal" class="btn btn-verde" style="flex:2;" onclick="guardarHallazgo()">GUARDAR PUNTO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ACCIONES DE PDF -->
+  <div id="modalPdfBg" class="modal-bg">
+    <div class="modal">
+      <h2 style="margin:0 0 4px; color:var(--navy);">Informe PDF Listo</h2>
+      <div id="pdfNombreArchivo" style="font-size:13px; color:#475569; font-weight:600; margin-bottom:16px; word-break:break-all;"></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="btn btn-verde" onclick="descargarPdfActual()">💾 GUARDAR / DESCARGAR PDF</button>
+        <button type="button" class="btn btn-azul" onclick="compartirPdfActual()">📤 COMPARTIR (WHATSAPP / CORREO)</button>
+      </div>
+      <div id="pdfEstadoMsg" class="pdf-msg hidden"></div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button type="button" class="btn btn-sec" style="flex:1; padding:12px;" onclick="verPdfActual()">👁️ Abrir PDF</button>
+        <button type="button" class="btn btn-sec" style="flex:1; padding:12px;" onclick="cerrarModalPdf()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+  <script src="./pdf.js"></script>
+</body>
+</html>
