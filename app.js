@@ -1,13 +1,6 @@
 const STORAGE_KEY = 'lobera_inspeccion_v1';
-let state = { piloto: '', centro: '', cantModulos: 2, cant100: 0, cant200: 0, modulos: [], dimension: '30x30', caraActual: 'cara1', jaulaActual: '101', hallazgos: [] };
+let state = { piloto: '', centro: '', cantModulos: 2, cant100: 0, cant200: 0, modulos: [], dimension: '30x30', hallazgos: [] };
 let draft = { editIndex: null, modulo: 100, x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
-const CARAS = [
-  { id: 'cara1', corta: 'Cara 1', full: 'Cara 1 (Pasillo / Norte)' },
-  { id: 'cara2', corta: 'Cara 2', full: 'Cara 2 (Este)' },
-  { id: 'cara3', corta: 'Cara 3', full: 'Cara 3 (Canal / Sur)' },
-  { id: 'cara4', corta: 'Cara 4', full: 'Cara 4 (Oeste)' },
-  { id: 'fondo', corta: 'Fondo', full: 'Fondo de Red' }
-];
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
@@ -49,11 +42,7 @@ function continuarInspeccionGuardada() {
     document.getElementById('pantallaDatos').classList.add('hidden');
     document.getElementById('pantallaPlano').classList.remove('hidden');
     document.getElementById('hdrTitulo').textContent = `${state.centro} • ${state.cantModulos} ${state.cantModulos === 1 ? 'Módulo' : 'Módulos'}`;
-    document.getElementById('hdrSub').textContent = `Piloto: ${state.piloto}`;
-    if (!es30()) {
-      const sel = document.getElementById('jaulaSelect'); sel.innerHTML = '';
-      state.modulos.forEach(m => m.todas.forEach(n => { sel.innerHTML += `<option value="${n}">Módulo ${m.codigo} - Jaula ${n}</option>`; }));
-    }
+    document.getElementById('hdrSub').textContent = `Piloto: ${state.piloto} • Jaulas ${state.dimension || '30x30'} m`;
     renderUI();
   } catch (_) {}
 }
@@ -64,8 +53,6 @@ function limpiarInspeccionGuardada() {
   document.getElementById('resumeBanner').classList.add('hidden');
 }
 
-function es30() { return state.dimension === '30x30'; }
-function ladoMetros() { return state.dimension === '30x30' ? 30 : (state.dimension === '20x20' ? 20 : 40); }
 function esPC() { return window.innerWidth >= 960; }
 
 function irADatosCentro() {
@@ -110,22 +97,18 @@ function irAlPlano() {
 
   const c100 = Math.min(30, c100Raw), c200 = cantMod === 2 ? Math.min(30, c200Raw) : 0;
   const mods = cantMod === 1 ? [crearModuloObj(100, c100)] : [crearModuloObj(100, c100), crearModuloObj(200, c200)];
-  if ((state.dimension !== d || state.cantModulos !== cantMod || state.cant100 !== c100 || state.cant200 !== c200) && state.hallazgos.length > 0) {
-    if (!confirm('Al cambiar módulos, jaulas o dimensión se limpiarán los puntos actuales. ¿Continuar?')) return;
+  if ((state.cantModulos !== cantMod || state.cant100 !== c100 || state.cant200 !== c200) && state.hallazgos.length > 0) {
+    if (!confirm('Al cambiar los módulos o cantidad de jaulas se limpiarán los puntos actuales. ¿Continuar?')) return;
     state.hallazgos = [];
   }
   state.centro = c; state.cantModulos = cantMod; state.cant100 = c100; state.cant200 = c200;
-  state.modulos = mods; state.dimension = d; state.caraActual = 'cara1'; state.jaulaActual = String(mods[0].inicio);
+  state.modulos = mods; state.dimension = d;
   guardarEstadoLocal();
 
   document.getElementById('pantallaDatos').classList.add('hidden');
   document.getElementById('pantallaPlano').classList.remove('hidden');
   document.getElementById('hdrTitulo').textContent = `${c} • ${cantMod} ${cantMod === 1 ? 'Módulo' : 'Módulos'}`;
-  document.getElementById('hdrSub').textContent = `Piloto: ${state.piloto}`;
-  if (!es30()) {
-    const sel = document.getElementById('jaulaSelect'); sel.innerHTML = '';
-    mods.forEach(m => m.todas.forEach(n => { sel.innerHTML += `<option value="${n}">Módulo ${m.codigo} - Jaula ${n}</option>`; }));
-  }
+  document.getElementById('hdrSub').textContent = `Piloto: ${state.piloto} • Jaulas ${d} m`;
   renderUI();
 }
 
@@ -156,37 +139,31 @@ function htmlListaEventosModulo(modCodigo) {
 }
 
 function renderUI() {
-  const cont30 = document.getElementById('modulosContainer30'), otrosWrap = document.getElementById('otrosPlanosWrap'), aviso = document.getElementById('avisoTexto');
-  if (es30()) {
-    otrosWrap.classList.add('hidden'); cont30.classList.remove('hidden');
-    cont30.className = state.cantModulos === 2 ? 'modulos-grid-2' : '';
-    aviso.textContent = state.cantModulos === 2 ? 'Planos y listados separados por Módulo (impares arriba, pares abajo). Toca un punto para registrar.' : 'Plano Módulo 100 (impares arriba, pares abajo). Toca un punto para registrar.';
-    const splitClass = state.cantModulos === 1 ? 'modulo-split' : '';
-    cont30.innerHTML = state.modulos.map(m => {
-      const cantPts = state.hallazgos.filter(h => h.modulo === m.codigo).length;
-      let topB = '', botB = '';
-      for (let i = 0; i < m.secs; i++) {
-        topB += m.impares[i] !== undefined ? `<div class="jaula-box">${m.impares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
-        botB += m.pares[i] !== undefined ? `<div class="jaula-box">${m.pares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
-      }
-      return `<div class="modulo-card"><div class="modulo-hdr"><span class="modulo-badge">MÓDULO ${m.codigo}</span><span class="modulo-sub">Jaulas ${m.inicio} al ${m.codigo + m.cantidad}${cantPts > 0 ? ` • ${cantPts} obs.` : ''}</span></div>
-        <div class="${splitClass}"><div class="plano-outer"><div class="labels-col"><div class="labels-pad"></div><div class="labels-mid"><div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div><div class="lbl-fondo"><div class="badge-fondo">FONDO<br>LOBERO</div></div><div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div></div><div class="labels-pad"></div></div>
-        <div class="plano-scroll"><div id="inner_${m.codigo}"><div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${topB}</div><canvas id="canvas_${m.codigo}" class="plano-canvas"></canvas><div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${botB}</div></div></div></div>${htmlListaEventosModulo(m.codigo)}</div></div>`;
-    }).join('');
-    state.modulos.forEach(m => {
-      const cv = document.getElementById(`canvas_${m.codigo}`);
-      dibujarCanvas30(m, cv);
-      cv.onclick = e => { const r = cv.getBoundingClientRect(); abrirModal(m.codigo, Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / r.width)), Math.max(0.01, Math.min(0.99, (e.clientY - r.top) / r.height))); };
-    });
-  } else {
-    cont30.classList.add('hidden'); otrosWrap.classList.remove('hidden');
-    aviso.textContent = `Jaula ${state.jaulaActual} • Toca sobre la red para agregar rotura o resto.`;
-    renderOtrosPlanos();
-    document.getElementById('listasOtrosModulos').innerHTML = state.modulos.map(m => `<div class="card" style="padding:12px;">${htmlListaEventosModulo(m.codigo)}</div>`).join('');
-  }
+  const cont = document.getElementById('modulosContainer'), aviso = document.getElementById('avisoTexto');
+  cont.className = state.cantModulos === 2 ? 'modulos-grid-2' : '';
+  aviso.textContent = state.cantModulos === 2
+    ? `Planos (${state.dimension} m) separados por Módulo (impares arriba, pares abajo). Toca un punto para registrar.`
+    : `Plano Módulo 100 (${state.dimension} m • impares arriba, pares abajo). Toca un punto para registrar.`;
+  const splitClass = state.cantModulos === 1 ? 'modulo-split' : '';
+  cont.innerHTML = state.modulos.map(m => {
+    const cantPts = state.hallazgos.filter(h => h.modulo === m.codigo).length;
+    let topB = '', botB = '';
+    for (let i = 0; i < m.secs; i++) {
+      topB += m.impares[i] !== undefined ? `<div class="jaula-box">${m.impares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
+      botB += m.pares[i] !== undefined ? `<div class="jaula-box">${m.pares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
+    }
+    return `<div class="modulo-card"><div class="modulo-hdr"><span class="modulo-badge">MÓDULO ${m.codigo}</span><span class="modulo-sub">Jaulas ${m.inicio} al ${m.codigo + m.cantidad} • ${state.dimension}m${cantPts > 0 ? ` • ${cantPts} obs.` : ''}</span></div>
+      <div class="${splitClass}"><div class="plano-outer"><div class="labels-col"><div class="labels-pad"></div><div class="labels-mid"><div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div><div class="lbl-fondo"><div class="badge-fondo">FONDO<br>LOBERO</div></div><div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div></div><div class="labels-pad"></div></div>
+      <div class="plano-scroll"><div id="inner_${m.codigo}"><div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${topB}</div><canvas id="canvas_${m.codigo}" class="plano-canvas"></canvas><div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${botB}</div></div></div></div>${htmlListaEventosModulo(m.codigo)}</div></div>`;
+  }).join('');
+  state.modulos.forEach(m => {
+    const cv = document.getElementById(`canvas_${m.codigo}`);
+    dibujarCanvasPlano(m, cv);
+    cv.onclick = e => { const r = cv.getBoundingClientRect(); abrirModal(m.codigo, Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / r.width)), Math.max(0.01, Math.min(0.99, (e.clientY - r.top) / r.height))); };
+  });
 }
 
-function dibujarCanvas30(mod, cv) {
+function dibujarCanvasPlano(mod, cv) {
   const scrollW = cv.closest('.plano-scroll').clientWidth || 280;
   const w = Math.max(scrollW, mod.secs * (esPC() ? 60 : 50));
   const h = esPC() ? Math.min(340, Math.max(210, Math.round(scrollW * 0.56))) : Math.max(195, Math.round(scrollW * 0.66));
@@ -195,40 +172,28 @@ function dibujarCanvas30(mod, cv) {
   cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const totalCols = mod.secs * 5, yTop = h * (4 / 18), yBot = h * (14 / 18);
-  c.fillStyle = '#DDF3EC'; c.fillRect(0, 0, w, yTop); c.fillStyle = '#FDE8A6'; c.fillRect(0, yTop, w, yBot - yTop); c.fillStyle = '#DDF3EC'; c.fillRect(0, yBot, w, h - yBot);
-  c.strokeStyle = '#4B5563'; c.lineWidth = 0.7;
+
+  // Colores Salmones Aysén: Pared Lateral (Azul Fiordo suave) y Fondo Lobero (Salmón suave)
+  c.fillStyle = '#DCEAF4'; c.fillRect(0, 0, w, yTop);
+  c.fillStyle = '#FCEAE6'; c.fillRect(0, yTop, w, yBot - yTop);
+  c.fillStyle = '#DCEAF4'; c.fillRect(0, yBot, w, h - yBot);
+
+  // Malla secundaria en azul pizarra
+  c.strokeStyle = '#8FAAC2'; c.lineWidth = 0.7;
   for (let i = 1; i < totalCols; i++) if (i % 5 !== 0) { const x = w * (i / totalCols); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
   for (let r = 1; r < 18; r++) if (r !== 4 && r !== 14) { const y = h * (r / 18); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+
+  // Relingas principales en Navy (#0B2545)
   c.strokeStyle = '#0B2545'; c.lineWidth = 2;
   for (let s = 0; s <= mod.secs; s++) { const x = w * (s / mod.secs); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
   [0, yTop, yBot, h].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); });
-  const bw = Math.max(4, Math.min(6, w * 0.014));
-  c.fillStyle = '#FACC15'; c.fillRect(w * 0.5 - bw / 2, 0, bw, h); c.strokeStyle = '#854D0E'; c.lineWidth = 1; c.strokeRect(w * 0.5 - bw / 2, 0, bw, h);
-  dibujarMarcadoresCanvas(c, w, h, state.hallazgos.filter(x => x.modulo === mod.codigo));
-}
 
-function renderOtrosPlanos() {
-  document.getElementById('tabsCaras').innerHTML = CARAS.map(c => {
-    const cnt = state.hallazgos.filter(h => h.cara === c.id && h.jaula === state.jaulaActual).length;
-    return `<button class="tab ${state.caraActual === c.id ? 'active' : ''}" onclick="state.caraActual='${c.id}'; renderOtrosPlanos();">${cnt > 0 ? `${c.corta} (${cnt})` : c.corta}</button>`;
-  }).join('');
-  const cv = document.getElementById('planoCanvasOtros'), w = cv.parentElement.clientWidth - 24 || 300;
-  const h = esPC() ? Math.min(390, state.caraActual === 'fondo' ? Math.round(w * 0.72) : Math.round(w * 0.58)) : (state.caraActual === 'fondo' ? Math.round(w * 0.8) : Math.round(w * 0.68));
-  const dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
-  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
-  c.strokeStyle = '#E3ECF5'; c.lineWidth = 1;
-  for (let i = 1; i < 16; i++) { const x = w * (i / 16); c.beginPath(); c.moveTo(x, h*0.08); c.lineTo(x, h*0.92); c.stroke(); }
-  for (let j = 1; j < 12; j++) { const y = h * (j / 12); c.beginPath(); c.moveTo(w*0.06, y); c.lineTo(w*0.94, y); c.stroke(); }
-  if (state.caraActual === 'fondo') {
-    c.strokeStyle = '#0B2545'; c.lineWidth = 3; c.strokeRect(w*0.08, h*0.08, w*0.84, h*0.84);
-    [0.29, 0.5, 0.71].forEach(f => { c.lineWidth = f === 0.5 ? 3 : 1.8; c.beginPath(); c.moveTo(w*f, h*0.08); c.lineTo(w*f, h*0.92); c.stroke(); c.beginPath(); c.moveTo(w*0.08, h*f); c.lineTo(w*0.92, h*f); c.stroke(); });
-  } else {
-    const m = ladoMetros();
-    [0.06, 0.28, 0.50, 0.72, 0.94].forEach((rx, idx) => { c.strokeStyle = (idx === 0 || idx === 4) ? '#0B2545' : '#1D5B79'; c.lineWidth = (idx === 0 || idx === 4) ? 3 : 1.8; c.beginPath(); c.moveTo(w*rx, h*0.08); c.lineTo(w*rx, h*0.92); c.stroke(); c.fillStyle = '#0B2545'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText(Math.round((m/4)*idx) + 'm', w*rx, h*0.98); });
-    ['Cabecero', 'Relinga 1', 'Relinga 2', 'Pie / Fondo'].forEach((nom, idx) => { const ry = [0.08, 0.37, 0.66, 0.92][idx]; c.strokeStyle = (idx === 0 || idx === 3) ? '#0B2545' : '#1D5B79'; c.lineWidth = (idx === 0 || idx === 3) ? 3 : 1.8; c.beginPath(); c.moveTo(w*0.06, h*ry); c.lineTo(w*0.94, h*ry); c.stroke(); c.fillStyle = '#0B2545'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText(nom, w*0.5, h*ry - 4); });
-  }
-  dibujarMarcadoresCanvas(c, w, h, state.hallazgos.filter(x => x.cara === state.caraActual && x.jaula === state.jaulaActual));
-  cv.onclick = e => { const r = cv.getBoundingClientRect(); abrirModal(parseInt(state.jaulaActual, 10) >= 201 ? 200 : 100, Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / r.width)), Math.max(0.01, Math.min(0.99, (e.clientY - r.top) / r.height))); };
+  // Línea Central en Coral Salmones Aysén (#D94F3D) con borde Navy
+  const bw = Math.max(4, Math.min(6, w * 0.014));
+  c.fillStyle = '#D94F3D'; c.fillRect(w * 0.5 - bw / 2, 0, bw, h);
+  c.strokeStyle = '#0B2545'; c.lineWidth = 1; c.strokeRect(w * 0.5 - bw / 2, 0, bw, h);
+
+  dibujarMarcadoresCanvas(c, w, h, state.hallazgos.filter(x => x.modulo === mod.codigo));
 }
 
 function dibujarMarcadoresCanvas(c, w, h, lista) {
@@ -245,21 +210,15 @@ let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!document.getElementById('pantallaPlano').classList.contains('hidden')) renderUI(); }, 100); });
 
 function detectarUbicacion(modCodigo, nx, ny) {
-  if (es30()) {
-    const mod = state.modulos.find(m => m.codigo === modCodigo), idx = Math.min(mod.secs - 1, Math.floor(nx * mod.secs)), jImp = mod.impares[idx], jPar = mod.pares[idx], fila = Math.min(17.99, ny * 18);
-    let jTxt = '', zona = '';
-    if (fila < 4) { jTxt = jImp !== undefined ? `Jaula ${jImp}` : 'Sector Sup.'; zona = `Pared Lateral Sup. (Fila ${Math.floor(fila) + 1})`; }
-    else if (fila < 14) { jTxt = `Jaula ${fila < 9 ? (jImp ?? jPar) : (jPar ?? jImp)}`; zona = `Fondo Lobero (Fila ${Math.floor(fila - 4) + 1})`; }
-    else { jTxt = jPar !== undefined ? `Jaula ${jPar}` : `Sector Inf. (Jaula ${jImp})`; zona = `Pared Lateral Inf. (Fila ${Math.floor(fila - 14) + 1})`; }
-    if (Math.abs(fila - 4) <= 0.35) zona = 'Relinga Unión Pared Sup. / Fondo';
-    else if (Math.abs(fila - 14) <= 0.35) zona = 'Relinga Unión Fondo / Pared Inf.';
-    if (Math.abs(nx - 0.5) <= 0.02) zona += ' • Línea Central Amarilla';
-    return `${jTxt} • ${zona}`;
-  }
-  const m = ladoMetros(), mx = Math.round(Math.max(0, Math.min(1, (nx - 0.06) / 0.88)) * m);
-  if (state.caraActual === 'fondo') return `Jaula ${state.jaulaActual} • Fondo (${mx} m, ${Math.round(Math.max(0, Math.min(1, (ny - 0.08) / 0.84)) * m)} m)`;
-  const niv = Math.abs(ny - 0.08) <= 0.08 ? 'Cabecero' : Math.abs(ny - 0.37) <= 0.08 ? 'Relinga 1' : Math.abs(ny - 0.66) <= 0.08 ? 'Relinga 2' : Math.abs(ny - 0.92) <= 0.08 ? 'Pie' : ny < 0.37 ? 'Paño Sup.' : ny < 0.66 ? 'Paño Medio' : 'Paño Inf.';
-  return `Jaula ${state.jaulaActual} • ${niv} (${mx} m)`;
+  const mod = state.modulos.find(m => m.codigo === modCodigo), idx = Math.min(mod.secs - 1, Math.floor(nx * mod.secs)), jImp = mod.impares[idx], jPar = mod.pares[idx], fila = Math.min(17.99, ny * 18);
+  let jTxt = '', zona = '';
+  if (fila < 4) { jTxt = jImp !== undefined ? `Jaula ${jImp}` : 'Sector Sup.'; zona = `Pared Lateral Sup. (Fila ${Math.floor(fila) + 1})`; }
+  else if (fila < 14) { jTxt = `Jaula ${fila < 9 ? (jImp ?? jPar) : (jPar ?? jImp)}`; zona = `Fondo Lobero (Fila ${Math.floor(fila - 4) + 1})`; }
+  else { jTxt = jPar !== undefined ? `Jaula ${jPar}` : `Sector Inf. (Jaula ${jImp})`; zona = `Pared Lateral Inf. (Fila ${Math.floor(fila - 14) + 1})`; }
+  if (Math.abs(fila - 4) <= 0.35) zona = 'Relinga Unión Pared Sup. / Fondo';
+  else if (Math.abs(fila - 14) <= 0.35) zona = 'Relinga Unión Fondo / Pared Inf.';
+  if (Math.abs(nx - 0.5) <= 0.02) zona += ' • Línea Central';
+  return `${jTxt} • ${zona}`;
 }
 
 function abrirModal(modCodigo, nx, ny) {
@@ -313,7 +272,7 @@ function guardarHallazgo() {
   if (draft.editIndex !== null && state.hallazgos[draft.editIndex]) {
     const item = state.hallazgos[draft.editIndex]; item.tipo = draft.tipo; item.subtipo = subVal; item.obs = obsVal; item.foto = draft.foto;
   } else {
-    state.hallazgos.push({ numero: state.hallazgos.length + 1, modulo: draft.modulo, cara: state.caraActual, jaula: state.jaulaActual, x: draft.x, y: draft.y, relinga: draft.relinga, tipo: draft.tipo, subtipo: subVal, obs: obsVal, foto: draft.foto });
+    state.hallazgos.push({ numero: state.hallazgos.length + 1, modulo: draft.modulo, x: draft.x, y: draft.y, relinga: draft.relinga, tipo: draft.tipo, subtipo: subVal, obs: obsVal, foto: draft.foto });
   }
   guardarEstadoLocal(); cerrarModal(); renderUI();
 }
