@@ -1,0 +1,8 @@
+{
+  "name": "Inspección Red Lobera",
+  "short_name": "Red Lobera",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eff6ff",
+  "theme_color": "#0e7490"
+}
