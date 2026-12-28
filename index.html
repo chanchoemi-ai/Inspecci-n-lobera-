@@ -3,68 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inspección Red Lobera</title>
+  <title>Salmones Aysén • Inspección Red Lobera</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0e7490" />
+  <meta name="theme-color" content="#0B2545" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    :root { --azul: #0D47A1; --verde: #1B5E20; }
+    :root {
+      --navy: #0B2545;
+      --fjord: #1D5B79;
+      --coral: #D94F3D;
+      --coral-dark: #B53828;
+      --bg-base: #EBF1F7;
+    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
     body {
       margin: 0; min-height: 100vh; color: #0f172a;
-      background: linear-gradient(145deg, #dbeafe 0%, #eff6ff 45%, #e0f2fe 100%);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(29, 91, 121, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 24%, rgba(217, 79, 61, 0.11) 0%, transparent 38%),
+        linear-gradient(160deg, #E2EBF4 0%, #EEF4F9 52%, #F6F9FC 100%);
       background-attachment: fixed;
     }
+
+    /* Portada corporativa Salmones Aysén con degradado descendente (Pantalla Principal) */
+    .hero-aysen {
+      position: relative; width: 100%; height: 210px; overflow: hidden;
+      background: linear-gradient(145deg, #071930 0%, #0B2545 50%, #1D5B79 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px 18px 42px; text-align: center;
+    }
+    .hero-bg-photo {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45;
+    }
+    .hero-svg-art {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    }
+    .hero-gradient-down {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(7, 25, 48, 0.15) 0%,
+        rgba(11, 37, 69, 0.45) 55%,
+        rgba(235, 241, 247, 0.92) 93%,
+        var(--bg-base) 100%
+      );
+    }
+    .hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+    .hero-brand-title {
+      margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 0.8px; color: #fff;
+      text-shadow: 0 3px 14px rgba(7,25,48,0.65);
+    }
+    .hero-brand-title span { color: #F26B5B; }
+    .hero-brand-sub {
+      margin-top: 6px; font-size: 13.5px; font-weight: 600; color: rgba(241,245,249,0.92);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+    .offline-pill {
+      position: absolute; top: 12px; right: 12px; z-index: 4;
+      font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 20px;
+      background: rgba(255,255,255,0.18); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.38); color: #fff; white-space: nowrap;
+    }
+    .offline-pill.ok { background: rgba(22,163,74,0.32); border-color: rgba(134,239,172,0.65); color: #DCFCE7; }
+
+    /* Encabezado Crystal Glass corporativo para páginas internas */
     header {
       position: sticky; top: 0; z-index: 30;
-      background: linear-gradient(135deg, rgba(255,255,255,0.72), rgba(224,242,254,0.52));
+      background: linear-gradient(135deg, rgba(11,37,69,0.86), rgba(29,91,121,0.78));
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border-bottom: 1px solid rgba(255,255,255,0.85);
-      box-shadow: 0 8px 24px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95);
-      color: #0f172a; padding: 14px 18px;
+      border-bottom: 2px solid rgba(217,79,61,0.85);
+      box-shadow: 0 8px 24px rgba(11,37,69,0.18), inset 0 1px 0 rgba(255,255,255,0.22);
+      color: #fff; padding: 13px 18px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .hdr-brand { display: flex; align-items: center; gap: 10px; }
     .hdr-glass-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, rgba(14,116,144,0.88), rgba(37,99,235,0.88));
-      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px;
-      box-shadow: 0 4px 10px rgba(37,99,235,0.28), inset 0 1px 0 rgba(255,255,255,0.5);
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(145deg, rgba(217,79,61,0.9), rgba(181,56,40,0.92));
+      border: 1px solid rgba(255,255,255,0.42);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800;
+      box-shadow: 0 4px 12px rgba(217,79,61,0.35), inset 0 1px 0 rgba(255,255,255,0.45);
     }
-    header h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
-    header small { display: block; color: #334155; font-size: 12.5px; margin-top: 1px; font-weight: 600; }
-    .offline-pill {
-      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 20px;
-      background: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.9);
-      color: #334155; white-space: nowrap;
-    }
-    .offline-pill.ok { color: #166534; background: rgba(220,252,231,0.85); border-color: rgba(134,239,172,0.8); }
+    header h1 { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; color: #fff; }
+    header small { display: block; color: rgba(226,232,240,0.92); font-size: 12px; margin-top: 1px; font-weight: 600; }
 
     .container { max-width: 840px; margin: 0 auto; padding: 14px; }
+    .container.hero-overlap { margin-top: -32px; position: relative; z-index: 6; }
     .container.con-footer { padding-bottom: 86px; }
     .card {
-      background: rgba(255,255,255,0.84);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,0.92);
-      border-radius: 16px; padding: 18px;
-      box-shadow: 0 6px 20px rgba(15,23,42,0.06); margin-bottom: 14px;
+      background: rgba(255,255,255,0.78);
+      backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255,255,255,0.94);
+      border-radius: 18px; padding: 18px;
+      box-shadow: 0 10px 28px rgba(11,37,69,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+      margin-bottom: 14px;
     }
     .info-box {
-      background: rgba(224,242,254,0.75); border: 1px solid rgba(125,211,252,0.8);
-      color: #0369a1; padding: 11px 14px; border-radius: 11px; font-weight: 600; margin-bottom: 14px; font-size: 14.5px;
+      background: linear-gradient(135deg, rgba(11,37,69,0.07), rgba(29,91,121,0.09));
+      border: 1px solid rgba(29,91,121,0.22); border-left: 3.5px solid var(--coral);
+      color: var(--navy); padding: 11px 14px; border-radius: 11px; font-weight: 700; margin-bottom: 14px; font-size: 14px;
     }
     .resume-box {
-      background: rgba(220,252,231,0.85); border: 1px solid rgba(134,239,172,0.9);
+      background: rgba(220,252,231,0.82); border: 1px solid rgba(134,239,172,0.9);
       padding: 12px 14px; border-radius: 12px; margin-bottom: 16px;
     }
-    label { display: block; font-weight: 700; margin: 13px 0 6px; font-size: 15px; color: #1e293b; }
+    label { display: block; font-weight: 700; margin: 13px 0 6px; font-size: 15px; color: var(--navy); }
     input[type="text"], input[type="number"], select, textarea {
       width: 100%; padding: 12px 14px; font-size: 16px; border: 1.5px solid #cbd5e1;
-      border-radius: 11px; background: rgba(255,255,255,0.95); color: #0f172a;
+      border-radius: 11px; background: rgba(255,255,255,0.92); color: #0f172a;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--fjord); box-shadow: 0 0 0 3px rgba(29,91,121,0.15);
     }
 
+    /* Botones Crystal Glass con paleta Salmones Aysén */
     .btn, .tab, .tipo-btn, .chip {
       position: relative; overflow: hidden;
       backdrop-filter: blur(14px) saturate(180%);
@@ -73,61 +128,68 @@
     }
     .btn::before, .tab::before, .tipo-btn::before, .chip::before {
       content: ""; position: absolute; top: 1px; left: 2px; right: 2px; height: 48%;
-      background: linear-gradient(180deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.04) 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.03) 100%);
       border-radius: inherit; pointer-events: none;
     }
-    .btn:hover, .tab:hover, .tipo-btn:hover, .chip:hover { filter: brightness(1.05); }
+    .btn:hover, .tab:hover, .tipo-btn:hover, .chip:hover { filter: brightness(1.06); }
     .btn:active, .tab:active, .tipo-btn:active, .chip:active { transform: scale(0.985); }
 
     .btn {
-      width: 100%; padding: 15px; font-size: 17px; font-weight: 700; border-radius: 14px;
+      width: 100%; padding: 15px; font-size: 16.5px; font-weight: 700; border-radius: 14px;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-verde {
-      background: linear-gradient(145deg, rgba(22,163,74,0.86), rgba(21,128,61,0.94));
-      border: 1px solid rgba(187,247,208,0.58); color: #fff;
-      box-shadow: 0 8px 22px rgba(21,128,61,0.30), inset 0 1px 1px rgba(255,255,255,0.58), inset 0 -2px 5px rgba(5,46,22,0.25);
+      background: linear-gradient(145deg, rgba(29,91,121,0.90), rgba(11,37,69,0.95));
+      border: 1px solid rgba(186,230,253,0.45); color: #fff;
+      box-shadow: 0 8px 22px rgba(11,37,69,0.28), inset 0 1px 1px rgba(255,255,255,0.48), inset 0 -2px 5px rgba(7,25,48,0.3);
     }
     .btn-azul {
-      background: linear-gradient(145deg, rgba(14,116,144,0.84), rgba(29,78,216,0.92));
-      border: 1px solid rgba(186,230,253,0.62); color: #fff;
-      box-shadow: 0 8px 24px rgba(29,78,216,0.30), inset 0 1px 1px rgba(255,255,255,0.60), inset 0 -2px 5px rgba(15,23,42,0.22);
+      background: linear-gradient(145deg, rgba(217,79,61,0.90), rgba(181,56,40,0.95));
+      border: 1px solid rgba(254,202,202,0.55); color: #fff;
+      box-shadow: 0 8px 24px rgba(217,79,61,0.32), inset 0 1px 1px rgba(255,255,255,0.52), inset 0 -2px 5px rgba(127,29,29,0.28);
     }
     .btn-sec {
-      background: linear-gradient(145deg, rgba(255,255,255,0.80), rgba(226,232,240,0.58));
-      border: 1px solid rgba(255,255,255,0.94);
-      box-shadow: 0 4px 14px rgba(15,23,42,0.08), inset 0 1px 1px rgba(255,255,255,0.95);
-      color: #0f172a; padding: 8px 13px; font-size: 13px; width: auto; border-radius: 11px; white-space: nowrap;
+      background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(226,232,240,0.65));
+      border: 1px solid rgba(255,255,255,0.95);
+      box-shadow: 0 4px 14px rgba(11,37,69,0.10), inset 0 1px 1px rgba(255,255,255,0.95);
+      color: var(--navy); padding: 8px 13px; font-size: 13px; width: auto; border-radius: 11px; white-space: nowrap;
     }
     .solo-pc { display: none; }
     .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: rgba(255,255,255,0.55); border-bottom: 1px solid rgba(255,255,255,0.8); }
     .tab {
       padding: 10px 14px; border-radius: 11px; font-weight: 700; font-size: 14px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.78), rgba(226,232,240,0.56));
-      border: 1px solid rgba(255,255,255,0.9); color: #0f172a; cursor: pointer; white-space: nowrap;
-      box-shadow: 0 3px 8px rgba(15,23,42,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
+      background: linear-gradient(145deg, rgba(255,255,255,0.82), rgba(226,232,240,0.62));
+      border: 1px solid rgba(255,255,255,0.92); color: var(--navy); cursor: pointer; white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(11,37,69,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
     }
     .tab.active {
-      background: linear-gradient(145deg, rgba(14,165,233,0.86), rgba(2,132,199,0.94));
-      border: 1px solid rgba(186,230,253,0.7); color: #fff;
-      box-shadow: 0 6px 14px rgba(2,132,199,0.28), inset 0 1px 1px rgba(255,255,255,0.58);
+      background: linear-gradient(145deg, rgba(29,91,121,0.9), rgba(11,37,69,0.95));
+      border: 1px solid rgba(186,230,253,0.5); color: #fff;
+      box-shadow: 0 6px 14px rgba(11,37,69,0.28), inset 0 1px 1px rgba(255,255,255,0.48);
     }
-    .aviso { background: rgba(254,243,199,0.88); color: #78350f; text-align: center; padding: 8px 12px; font-size: 13.5px; font-weight: 600; }
+    .aviso {
+      background: rgba(255,255,255,0.65); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(203,213,225,0.7);
+      color: var(--navy); text-align: center; padding: 8px 12px; font-size: 13px; font-weight: 600;
+    }
 
     .modulo-card {
-      background: rgba(255,255,255,0.92); border: 1.5px solid rgba(14,116,144,0.35);
-      border-radius: 14px; padding: 12px; margin-bottom: 16px;
-      box-shadow: 0 4px 16px rgba(15,23,42,0.06); min-width: 0;
+      background: rgba(255,255,255,0.84);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.95);
+      border-radius: 16px; padding: 12px; margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(11,37,69,0.07), inset 0 1px 0 rgba(255,255,255,0.95); min-width: 0;
     }
     .modulo-hdr {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 4px 4px 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px;
+      padding: 4px 4px 9px; border-bottom: 1px solid #dce4ee; margin-bottom: 9px;
     }
     .modulo-badge {
-      background: linear-gradient(135deg, rgba(14,116,144,0.88), rgba(3,105,161,0.94));
-      border: 1px solid rgba(186,230,253,0.55); color: #fff;
-      box-shadow: 0 3px 10px rgba(3,105,161,0.22), inset 0 1px 0 rgba(255,255,255,0.5);
-      font-weight: 800; font-size: 13.5px; padding: 5px 10px; border-radius: 9px;
+      background: linear-gradient(135deg, rgba(11,37,69,0.92), rgba(29,91,121,0.92));
+      border: 1px solid rgba(255,255,255,0.35); color: #fff;
+      box-shadow: 0 3px 10px rgba(11,37,69,0.22), inset 0 1px 0 rgba(255,255,255,0.35);
+      font-weight: 800; font-size: 13px; padding: 5px 11px; border-radius: 9px;
+      border-left: 3px solid var(--coral);
     }
     .modulo-sub { font-size: 12.5px; font-weight: 700; color: #475569; }
 
@@ -137,79 +199,81 @@
     .labels-mid { flex: 1; display: flex; flex-direction: column; }
     .lbl-pared { height: 22.22%; display: flex; align-items: center; justify-content: center; }
     .lbl-fondo { height: 55.56%; display: flex; align-items: center; justify-content: center; border-right: 2px solid #C99A18; padding-right: 3px; }
-    .badge-pared { background: #0E6F6E; color: #fff; font-size: 8px; font-weight: 700; text-align: center; padding: 4px 2px; border-radius: 5px; line-height: 1.15; width: 100%; }
+    .badge-pared { background: #0F4C5C; color: #fff; font-size: 8px; font-weight: 700; text-align: center; padding: 4px 2px; border-radius: 5px; line-height: 1.15; width: 100%; }
     .badge-fondo { background: #fff; color: #8C6400; border: 1.5px solid #C99A18; font-size: 8px; font-weight: 700; text-align: center; padding: 5px 2px; border-radius: 5px; line-height: 1.15; width: 100%; }
     .plano-scroll { flex: 1; overflow-x: auto; min-width: 0; }
     .jaulas-row { display: grid; gap: 2px; height: 24px; align-items: center; }
-    .jaula-box { background: #F0F9FF; border: 1.5px solid #0E6F6E; color: #0F172A; font-weight: 800; font-size: 11.5px; text-align: center; padding: 2px 1px; border-radius: 4px; }
+    .jaula-box { background: #F0F5FA; border: 1.5px solid var(--fjord); color: var(--navy); font-weight: 800; font-size: 11.5px; text-align: center; padding: 2px 1px; border-radius: 4px; }
     .jaula-box.vacia { background: #f8fafc; border: 1px dashed #cbd5e1; color: #94a3b8; }
     canvas.plano-canvas { display: block; cursor: crosshair; touch-action: manipulation; margin: 2px 0; }
 
     .eventos-modulo { margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed #cbd5e1; }
-    .eventos-titulo { font-size: 13.5px; font-weight: 800; color: #0f172a; margin-bottom: 8px; display: flex; justify-content: space-between; }
-    .eventos-vacio { font-size: 13px; color: #64748b; background: #f8fafc; border-radius: 8px; padding: 10px; text-align: center; }
+    .eventos-titulo { font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .eventos-vacio { font-size: 13px; color: #64748b; background: rgba(244,247,250,0.85); border-radius: 9px; padding: 10px; text-align: center; border: 1px solid #e2e8f0; }
     .item-card {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 10px;
-      margin-bottom: 6px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: background .15s;
+      background: rgba(248,250,252,0.9); border: 1px solid #dce4ee; border-radius: 11px; padding: 9px 10px;
+      margin-bottom: 6px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: background .15s, border-color .15s;
     }
-    .item-card:hover { background: #f0f9ff; border-color: #7dd3fc; }
-    .item-card:active { background: #e0f2fe; }
+    .item-card:hover { background: #f0f7ff; border-color: var(--fjord); }
+    .item-card:active { background: #e0eef9; }
     .num-circle { width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 7px; flex-shrink: 0; }
     .btn-del { background: none; border: none; color: #dc2626; font-size: 20px; cursor: pointer; padding: 4px 6px; }
     .edit-hint { font-size: 11px; color: #64748b; margin-top: 2px; }
 
-    .leyenda { display: flex; justify-content: center; gap: 18px; margin: 4px 0 14px; font-size: 13px; flex-wrap: wrap; }
+    .leyenda { display: flex; justify-content: center; gap: 18px; margin: 4px 0 14px; font-size: 13px; flex-wrap: wrap; color: var(--navy); font-weight: 600; }
     .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 5px; }
     .footer-pdf { position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 14px; background: rgba(255,255,255,0.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid rgba(255,255,255,0.92); z-index: 25; }
     .footer-pdf .btn { max-width: 812px; margin: 0 auto; }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(11,37,69,.58); backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
     .modal-bg.open { display: flex; }
-    .modal { background: rgba(255,255,255,0.94); backdrop-filter: blur(18px); width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 90vh; overflow-y: auto; border: 1px solid rgba(255,255,255,0.9); }
+    .modal { background: rgba(255,255,255,0.94); backdrop-filter: blur(20px); width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 90vh; overflow-y: auto; border: 1px solid rgba(255,255,255,0.95); }
     .tipo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
     .tipo-btn {
       padding: 14px 8px; border-radius: 13px; font-weight: 700; font-size: 14px; cursor: pointer; text-align: center;
-      background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(241,245,249,0.7));
-      border: 1.5px solid rgba(203,213,225,0.9); color: #0f172a;
-      box-shadow: 0 4px 10px rgba(15,23,42,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
+      background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(241,245,249,0.72));
+      border: 1.5px solid rgba(203,213,225,0.9); color: var(--navy);
+      box-shadow: 0 4px 10px rgba(11,37,69,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
     }
     .tipo-btn.sel-rotura {
-      background: linear-gradient(145deg, rgba(220,38,38,0.86), rgba(153,27,27,0.94));
+      background: linear-gradient(145deg, rgba(217,79,61,0.90), rgba(168,42,29,0.95));
       border-color: rgba(254,202,202,0.68); color: #fff;
-      box-shadow: 0 6px 18px rgba(185,28,28,0.32), inset 0 1px 1px rgba(255,255,255,0.55);
+      box-shadow: 0 6px 18px rgba(217,79,61,0.34), inset 0 1px 1px rgba(255,255,255,0.52);
     }
     .tipo-btn.sel-resto {
-      background: linear-gradient(145deg, rgba(234,88,12,0.86), rgba(194,65,12,0.94));
+      background: linear-gradient(145deg, rgba(217,119,6,0.90), rgba(180,83,9,0.95));
       border-color: rgba(254,215,170,0.68); color: #fff;
-      box-shadow: 0 6px 18px rgba(194,65,12,0.30), inset 0 1px 1px rgba(255,255,255,0.55);
+      box-shadow: 0 6px 18px rgba(217,119,6,0.30), inset 0 1px 1px rgba(255,255,255,0.52);
     }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .chip {
       padding: 8px 14px; border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 14px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(241,245,249,0.65));
+      background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(241,245,249,0.68));
       border: 1.5px solid rgba(203,213,225,0.9); color: #1e293b;
-      box-shadow: 0 3px 8px rgba(15,23,42,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
+      box-shadow: 0 3px 8px rgba(11,37,69,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
     }
     .chip.active {
-      background: linear-gradient(145deg, rgba(234,88,12,0.86), rgba(194,65,12,0.94));
+      background: linear-gradient(145deg, rgba(217,119,6,0.90), rgba(180,83,9,0.95));
       border-color: rgba(254,215,170,0.68); color: #fff;
-      box-shadow: 0 5px 14px rgba(194,65,12,0.28), inset 0 1px 1px rgba(255,255,255,0.55);
+      box-shadow: 0 5px 14px rgba(217,119,6,0.28), inset 0 1px 1px rgba(255,255,255,0.52);
     }
     .foto-preview { width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; margin-top: 10px; }
     .hidden { display: none !important; }
 
     @media (min-width: 700px) {
       .modal-bg { align-items: center; padding: 20px; }
-      .modal { border-radius: 20px; box-shadow: 0 24px 60px rgba(15,23,42,0.28); }
+      .modal { border-radius: 20px; box-shadow: 0 24px 60px rgba(11,37,69,0.28); }
     }
 
     @media (min-width: 960px) {
+      .hero-aysen { height: 245px; }
+      .hero-brand-title { font-size: 34px; }
       header { padding: 14px 32px; }
       .solo-pc { display: inline-flex; }
       .footer-pdf { display: none; }
-      #pantallaPiloto .container { max-width: 540px; margin-top: 36px; }
-      #pantallaPiloto .card { padding: 28px; }
+      #pantallaPiloto .container { max-width: 540px; }
+      #pantallaPiloto .card { padding: 26px 28px; }
       #pantallaDatos .container { max-width: 700px; margin-top: 26px; }
       #pantallaDatos .card { padding: 26px 28px; }
       .form-grid-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -230,19 +294,37 @@
 </head>
 <body>
 
-  <!-- PANTALLA 0: SELECCIÓN DE PILOTO -->
+  <!-- PANTALLA 0: PORTADA CORPORATIVA + PILOTO (SIN BARRA SUPERIOR Y SIN ONDAS) -->
   <div id="pantallaPiloto">
-    <header>
-      <div class="hdr-brand">
-        <div class="hdr-glass-icon">🕸️</div>
-        <div>
-          <h1>Inspección Red Lobera</h1>
-          <small>Control de Redes y Relingas</small>
-        </div>
-      </div>
+    <div class="hero-aysen">
+      <svg class="hero-svg-art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#071930"/>
+            <stop offset="55%" stop-color="#0B2545"/>
+            <stop offset="100%" stop-color="#1D5B79"/>
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="400" fill="url(#skyG)"/>
+        <path d="M0 270 L160 155 L310 235 L500 120 L690 225 L880 135 L1060 215 L1200 150 L1200 400 L0 400 Z" fill="#0F3558" opacity="0.72"/>
+        <path d="M0 300 L220 205 L430 275 L640 185 L860 265 L1050 195 L1200 250 L1200 400 L0 400 Z" fill="#164A6B" opacity="0.65"/>
+      </svg>
+
+      <!-- Foto corporativa opcional (si subes portada-empresa.jpg a GitHub) -->
+      <img src="./portada-empresa.jpg" class="hero-bg-photo" onerror="this.style.display='none'" alt="" />
+
+      <!-- Degradado descendente suave hacia la tarjeta -->
+      <div class="hero-gradient-down"></div>
+
       <span id="offlineStatus" class="offline-pill">⏳ Cargando offline...</span>
-    </header>
-    <div class="container">
+
+      <div class="hero-content">
+        <h1 class="hero-brand-title">SALMONES <span>AYSÉN</span></h1>
+        <div class="hero-brand-sub">Inspección Técnica de Redes Loberas</div>
+      </div>
+    </div>
+
+    <div class="container hero-overlap">
       <div class="card">
         <div id="resumeBanner" class="resume-box hidden">
           <div style="font-weight:800; color:#166534; font-size:14px; margin-bottom:6px;" id="resumeTexto"></div>
@@ -265,935 +347,4 @@
           <option value="Andrés Morales">Andrés Morales</option>
           <option value="Cristian Alarcón">Cristian Alarcón</option>
           <option value="Gonzalo Vera">Gonzalo Vera</option>
-          <option value="Ignacio Silva">Ignacio Silva</option>
-          <option value="Patricio Herrera">Patricio Herrera</option>
-        </select>
-
-        <div style="margin-top:24px;">
-          <button class="btn btn-verde" onclick="irADatosCentro()">SIGUIENTE</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PANTALLA 1: DATOS DEL CENTRO -->
-  <div id="pantallaDatos" class="hidden">
-    <header>
-      <div class="hdr-brand">
-        <div class="hdr-glass-icon">🕸️</div>
-        <div>
-          <h1>Inspección Red Lobera</h1>
-          <small id="hdrPilotoDatos">Piloto: -</small>
-        </div>
-      </div>
-      <button class="btn btn-sec" onclick="volverAPiloto()">Cambiar piloto</button>
-    </header>
-    <div class="container">
-      <div class="card">
-        <div class="info-box">Paso 2: Completa los datos del centro, módulos y jaulas.</div>
-
-        <div class="form-grid-pc">
-          <div>
-            <label for="centro">Centro de Cultivo</label>
-            <input type="text" id="centro" placeholder="Ej: Metrencue" />
-          </div>
-
-          <div>
-            <label for="cantModulos">Cantidad de Módulos del Centro</label>
-            <select id="cantModulos" onchange="onCambioCantModulos()">
-              <option value="1">1</option>
-              <option value="2" selected>2</option>
-            </select>
-          </div>
-
-          <div>
-            <label id="lblJaulas100" for="cantJaulas100">Números de Jaulas - Módulo 100</label>
-            <input type="number" id="cantJaulas100" min="1" max="30" placeholder="Ej: 10" />
-          </div>
-
-          <div id="wrapJaulas200">
-            <label for="cantJaulas200">Números de Jaulas - Módulo 200</label>
-            <input type="number" id="cantJaulas200" min="1" max="30" placeholder="Ej: 10" />
-          </div>
-
-          <div class="form-full">
-            <label for="dimension">Dimensión de la Jaula</label>
-            <select id="dimension">
-              <option value="30x30" selected>30x30 metros</option>
-              <option value="40x40">40x40 metros</option>
-              <option value="20x20">20x20 metros</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="margin-top:22px;">
-          <button class="btn btn-verde" onclick="irAlPlano()">IR AL PLANO DE LA RED</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PANTALLA 2: PLANO Y EVENTOS -->
-  <div id="pantallaPlano" class="hidden">
-    <header>
-      <div class="hdr-brand">
-        <div class="hdr-glass-icon">📋</div>
-        <div>
-          <h1 id="hdrTitulo">Centro</h1>
-          <small id="hdrSub">Dimensión</small>
-        </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button class="btn btn-azul solo-pc" onclick="generarPDF()" style="width:auto; padding:9px 16px; font-size:13.5px; border-radius:11px;">📄 GENERAR INFORME PDF</button>
-        <button class="btn btn-sec" onclick="volverADatos()">Editar datos</button>
-      </div>
-    </header>
-
-    <div id="avisoTexto" class="aviso"></div>
-
-    <div class="container con-footer">
-      <div class="leyenda">
-        <span><span class="dot" style="background:#b91c1c;"></span>Rotura</span>
-        <span><span class="dot" style="background:#c2410c;"></span>Resto Náufrago</span>
-        <span><span class="dot" style="background:#0D47A1;"></span>Con foto</span>
-      </div>
-
-      <div id="modulosContainer30"></div>
-
-      <div id="otrosPlanosWrap" class="hidden">
-        <div class="otros-grid">
-          <div class="card" style="padding:12px;">
-            <label for="jaulaSelect" style="margin:0 0 6px; font-size:14px;">Jaula seleccionada:</label>
-            <select id="jaulaSelect" onchange="state.jaulaActual=this.value; renderOtrosPlanos();" style="padding:9px; font-size:15px;"></select>
-            <div id="tabsCaras" class="tabs" style="padding:10px 0 4px; border:none; background:none;"></div>
-            <canvas id="planoCanvasOtros" class="plano-canvas" style="width:100%; border:2px solid #0284c7; border-radius:10px;"></canvas>
-          </div>
-          <div id="listasOtrosModulos"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer-pdf">
-      <button class="btn btn-azul" onclick="generarPDF()">GENERAR INFORME PDF</button>
-    </div>
-  </div>
-
-  <!-- MODAL HALLAZGO (CREAR O EDITAR) -->
-  <div id="modalBg" class="modal-bg">
-    <div class="modal">
-      <h2 style="margin:0 0 4px;" id="modalTitulo">Nuevo Hallazgo #1</h2>
-      <div id="modalUbicacion" style="color:#0369a1; font-weight:700; font-size:14px; margin-bottom:14px;"></div>
-
-      <label>¿Qué encontraste?</label>
-      <div class="tipo-grid">
-        <button type="button" id="btnTipoRotura" class="tipo-btn sel-rotura" onclick="setTipo('rotura')">⚠️ ROTURA</button>
-        <button type="button" id="btnTipoResto" class="tipo-btn" onclick="setTipo('resto')">⚓ RESTO NÁUFRAGO</button>
-      </div>
-
-      <div id="subtipoBox" class="hidden">
-        <label>Tipo de resto náufrago:</label>
-        <div class="chips" id="chipsResto">
-          <button type="button" class="chip active" onclick="setSubtipo(this,'Tacho')">Tacho</button>
-          <button type="button" class="chip" onclick="setSubtipo(this,'Baranda')">Baranda</button>
-          <button type="button" class="chip" onclick="setSubtipo(this,'Cabo / Cuerda')">Cabo / Cuerda</button>
-          <button type="button" class="chip" onclick="setSubtipo(this,'Otro resto')">Otro resto</button>
-        </div>
-      </div>
-
-      <label for="obsInput">Observación breve (opcional)</label>
-      <textarea id="obsInput" rows="2" placeholder="Ej: Rotura de 40 cm / Tacho atrapado en relinga"></textarea>
-
-      <label>Foto de respaldo (opcional, saldrá en el PDF con hipervínculo)</label>
-      <div style="display:flex; gap:8px;">
-        <label class="btn btn-sec" style="flex:1; margin:0; text-align:center; padding:12px;">
-          📷 Tomar Foto
-          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="cargarFoto(event)" />
-        </label>
-        <label class="btn btn-sec" style="flex:1; margin:0; text-align:center; padding:12px;">
-          🖼️ Galería
-          <input type="file" accept="image/*" class="hidden" onchange="cargarFoto(event)" />
-        </label>
-      </div>
-      <div id="previewWrap" class="hidden" style="position:relative;">
-        <img id="fotoPreview" class="foto-preview" />
-        <button type="button" onclick="quitarFoto()" style="position:absolute; top:16px; right:8px; background:#000a; color:#fff; border:none; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer;">✕</button>
-      </div>
-
-      <div style="display:flex; gap:10px; margin-top:18px;">
-        <button type="button" class="btn btn-sec" style="flex:1; padding:14px;" onclick="cerrarModal()">Cancelar</button>
-        <button type="button" id="btnGuardarModal" class="btn btn-verde" style="flex:2;" onclick="guardarHallazgo()">GUARDAR PUNTO</button>
-      </div>
-    </div>
-  </div>
-
-<script>
-  const STORAGE_KEY = 'lobera_inspeccion_v1';
-  let state = {
-    piloto: '', centro: '', cantModulos: 2, cant100: 0, cant200: 0,
-    modulos: [], dimension: '30x30', caraActual: 'cara1', jaulaActual: '101', hallazgos: []
-  };
-  let draft = { editIndex: null, modulo: 100, x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
-
-  const CARAS = [
-    { id: 'cara1', corta: 'Cara 1', full: 'Cara 1 (Pasillo / Norte)' },
-    { id: 'cara2', corta: 'Cara 2', full: 'Cara 2 (Este)' },
-    { id: 'cara3', corta: 'Cara 3', full: 'Cara 3 (Canal / Sur)' },
-    { id: 'cara4', corta: 'Cara 4', full: 'Cara 4 (Oeste)' },
-    { id: 'fondo', corta: 'Fondo', full: 'Fondo de Red' }
-  ];
-
-  // Registro de Service Worker para modo 100% Offline
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', async () => {
-      const pill = document.getElementById('offlineStatus');
-      try {
-        await navigator.serviceWorker.register('./sw.js');
-        await navigator.serviceWorker.ready;
-        pill.textContent = '✅ Listo sin internet';
-        pill.classList.add('ok');
-      } catch (_) {
-        pill.textContent = '⚠️ Solo online';
-      }
-    });
-  }
-
-  function guardarEstadoLocal() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-  }
-
-  function revisarInspeccionGuardada() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (saved && saved.centro && saved.modulos && saved.modulos.length > 0) {
-        document.getElementById('resumeBanner').classList.remove('hidden');
-        document.getElementById('resumeTexto').textContent =
-          `Inspección guardada: ${saved.centro} (${saved.hallazgos ? saved.hallazgos.length : 0} eventos)`;
-      }
-    } catch (_) {}
-  }
-
-  function continuarInspeccionGuardada() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (!saved) return;
-      state = saved;
-      document.getElementById('pilotoSelect').value = state.piloto || '';
-      document.getElementById('centro').value = state.centro || '';
-      document.getElementById('cantModulos').value = String(state.cantModulos || 2);
-      onCambioCantModulos();
-      document.getElementById('cantJaulas100').value = state.cant100 || '';
-      document.getElementById('cantJaulas200').value = state.cant200 || '';
-      document.getElementById('dimension').value = state.dimension || '30x30';
-
-      document.getElementById('pantallaPiloto').classList.add('hidden');
-      document.getElementById('pantallaDatos').classList.add('hidden');
-      document.getElementById('pantallaPlano').classList.remove('hidden');
-      document.getElementById('hdrTitulo').textContent = `${state.centro} • ${state.cantModulos} ${state.cantModulos === 1 ? 'Módulo' : 'Módulos'}`;
-      document.getElementById('hdrSub').textContent = `Piloto: ${state.piloto} • Dimensión: ${state.dimension} m`;
-
-      if (!es30()) {
-        const sel = document.getElementById('jaulaSelect');
-        sel.innerHTML = '';
-        state.modulos.forEach(m => m.todas.forEach(n => {
-          sel.innerHTML += `<option value="${n}">Módulo ${m.codigo} - Jaula ${n}</option>`;
-        }));
-      }
-      renderUI();
-    } catch (_) {}
-  }
-
-  function limpiarInspeccionGuardada() {
-    if (!confirm('¿Borrar la inspección guardada y empezar una nueva?')) return;
-    localStorage.removeItem(STORAGE_KEY);
-    state.hallazgos = [];
-    document.getElementById('resumeBanner').classList.add('hidden');
-  }
-
-  function es30() { return state.dimension === '30x30'; }
-  function ladoMetros() { return state.dimension === '30x30' ? 30 : (state.dimension === '20x20' ? 20 : 40); }
-  function esPC() { return window.innerWidth >= 960; }
-
-  function irADatosCentro() {
-    const p = document.getElementById('pilotoSelect').value;
-    if (!p) { alert('Por favor selecciona un Piloto antes de continuar.'); return; }
-    state.piloto = p;
-    guardarEstadoLocal();
-    document.getElementById('hdrPilotoDatos').textContent = `Piloto: ${p}`;
-    document.getElementById('pantallaPiloto').classList.add('hidden');
-    document.getElementById('pantallaDatos').classList.remove('hidden');
-  }
-
-  function volverAPiloto() {
-    document.getElementById('pantallaDatos').classList.add('hidden');
-    document.getElementById('pantallaPiloto').classList.remove('hidden');
-  }
-
-  function onCambioCantModulos() {
-    const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
-    const wrap200 = document.getElementById('wrapJaulas200');
-    const lbl100 = document.getElementById('lblJaulas100');
-    if (cantMod === 1) {
-      wrap200.classList.add('hidden');
-      lbl100.textContent = 'Números de Jaulas';
-    } else {
-      wrap200.classList.remove('hidden');
-      lbl100.textContent = 'Números de Jaulas - Módulo 100';
-    }
-  }
-
-  function crearModuloObj(codigo, cantidad) {
-    const imp = [], par = [], todas = [];
-    for (let i = 1; i <= cantidad; i++) {
-      const n = codigo + i;
-      todas.push(n);
-      if (n % 2 !== 0) imp.push(n); else par.push(n);
-    }
-    imp.sort((a, b) => a - b);
-    par.sort((a, b) => a - b);
-    return {
-      codigo, inicio: codigo + 1, cantidad,
-      impares: imp, pares: par, todas,
-      secs: Math.max(1, Math.max(imp.length, par.length))
-    };
-  }
-
-  function construirListaModulos(cantMod, c100, c200) {
-    if (cantMod === 1) return [crearModuloObj(100, c100)];
-    return [crearModuloObj(100, c100), crearModuloObj(200, c200)];
-  }
-
-  function irAlPlano() {
-    const c = document.getElementById('centro').value.trim();
-    const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
-    const c100Raw = parseInt(document.getElementById('cantJaulas100').value, 10);
-    const c200Raw = parseInt(document.getElementById('cantJaulas200').value, 10);
-    const d = document.getElementById('dimension').value;
-
-    if (!c) { alert('Ingresa el nombre del Centro de Cultivo.'); return; }
-    if (!c100Raw || c100Raw < 1) { alert('Ingresa el número de jaulas del Módulo 100.'); return; }
-    if (cantMod === 2 && (!c200Raw || c200Raw < 1)) { alert('Ingresa el número de jaulas del Módulo 200.'); return; }
-
-    const c100 = Math.min(30, c100Raw);
-    const c200 = cantMod === 2 ? Math.min(30, c200Raw) : 0;
-    const mods = construirListaModulos(cantMod, c100, c200);
-
-    if ((state.dimension !== d || state.cantModulos !== cantMod || state.cant100 !== c100 || state.cant200 !== c200) && state.hallazgos.length > 0) {
-      if (!confirm('Al cambiar módulos, jaulas o dimensión se limpiarán los puntos actuales. ¿Continuar?')) return;
-      state.hallazgos = [];
-    }
-
-    state.centro = c; state.cantModulos = cantMod;
-    state.cant100 = c100; state.cant200 = c200; state.modulos = mods; state.dimension = d;
-    state.caraActual = 'cara1'; state.jaulaActual = String(mods[0].inicio);
-    guardarEstadoLocal();
-
-    document.getElementById('pantallaDatos').classList.add('hidden');
-    document.getElementById('pantallaPlano').classList.remove('hidden');
-    document.getElementById('hdrTitulo').textContent = `${c} • ${cantMod} ${cantMod === 1 ? 'Módulo' : 'Módulos'}`;
-    document.getElementById('hdrSub').textContent = `Piloto: ${state.piloto} • Dimensión: ${d} m`;
-
-    if (!es30()) {
-      const sel = document.getElementById('jaulaSelect');
-      sel.innerHTML = '';
-      mods.forEach(m => m.todas.forEach(n => {
-        sel.innerHTML += `<option value="${n}">Módulo ${m.codigo} - Jaula ${n}</option>`;
-      }));
-    }
-    renderUI();
-  }
-
-  function volverADatos() {
-    document.getElementById('pantallaPlano').classList.add('hidden');
-    document.getElementById('pantallaDatos').classList.remove('hidden');
-  }
-
-  function htmlListaEventosModulo(modCodigo) {
-    const lista = state.hallazgos.filter(h => h.modulo === modCodigo);
-    let body = '';
-    if (lista.length === 0) {
-      body = `<div class="eventos-vacio">Sin eventos registrados en Módulo ${modCodigo}. Haz clic en el plano para agregar.</div>`;
-    } else {
-      body = lista.map(h => {
-        const idxGlobal = state.hallazgos.indexOf(h);
-        const col = h.tipo === 'rotura' ? '#b91c1c' : '#c2410c';
-        return `<div class="item-card" onclick="editarHallazgo(${idxGlobal})">
-          <div class="num-circle" style="background:${col};">${h.numero}</div>
-          <div style="flex:1; min-width:0;">
-            <div style="font-weight:700; font-size:14.5px;">${h.subtipo}</div>
-            <div style="font-size:12.5px; color:#475569;">${h.relinga}</div>
-            ${h.obs ? `<div style="font-size:12.5px; margin-top:2px;">Obs: ${h.obs}</div>` : ''}
-            ${h.foto ? `<div style="font-size:11.5px; color:#0369a1; font-weight:700; margin-top:2px;">📷 Foto adjunta (clic para editar)</div>` : `<div class="edit-hint">Toca aquí para agregar foto o nota</div>`}
-          </div>
-          ${h.foto ? `<img src="${h.foto}" class="thumb" />` : ''}
-          <button class="btn-del" onclick="event.stopPropagation(); eliminarHallazgo(${idxGlobal})">🗑️</button>
-        </div>`;
-      }).join('');
-    }
-    return `<div class="eventos-modulo">
-      <div class="eventos-titulo"><span>Eventos Módulo ${modCodigo}</span><span>${lista.length} reg.</span></div>
-      ${body}
-    </div>`;
-  }
-
-  function renderUI() {
-    const cont30 = document.getElementById('modulosContainer30');
-    const otrosWrap = document.getElementById('otrosPlanosWrap');
-    const aviso = document.getElementById('avisoTexto');
-
-    if (es30()) {
-      otrosWrap.classList.add('hidden');
-      cont30.classList.remove('hidden');
-      cont30.className = state.cantModulos === 2 ? 'modulos-grid-2' : '';
-
-      aviso.textContent = state.cantModulos === 2
-        ? 'Planos y listados separados por Módulo (impares arriba, pares abajo). Toca un punto para registrar.'
-        : 'Plano Módulo 100 (impares arriba, pares abajo). Toca un punto para registrar.';
-
-      const splitClass = state.cantModulos === 1 ? 'modulo-split' : '';
-
-      cont30.innerHTML = state.modulos.map(m => {
-        const cantPts = state.hallazgos.filter(h => h.modulo === m.codigo).length;
-        let topBoxes = '', botBoxes = '';
-        for (let i = 0; i < m.secs; i++) {
-          topBoxes += m.impares[i] !== undefined ? `<div class="jaula-box">${m.impares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
-          botBoxes += m.pares[i] !== undefined ? `<div class="jaula-box">${m.pares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
-        }
-        return `<div class="modulo-card">
-          <div class="modulo-hdr">
-            <span class="modulo-badge">MÓDULO ${m.codigo}</span>
-            <span class="modulo-sub">Jaulas ${m.inicio} al ${m.codigo + m.cantidad}${cantPts > 0 ? ` • ${cantPts} obs.` : ''}</span>
-          </div>
-          <div class="${splitClass}">
-            <div class="plano-outer">
-              <div class="labels-col">
-                <div class="labels-pad"></div>
-                <div class="labels-mid">
-                  <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
-                  <div class="lbl-fondo"><div class="badge-fondo">FONDO<br>LOBERO</div></div>
-                  <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
-                </div>
-                <div class="labels-pad"></div>
-              </div>
-              <div class="plano-scroll">
-                <div id="inner_${m.codigo}">
-                  <div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${topBoxes}</div>
-                  <canvas id="canvas_${m.codigo}" class="plano-canvas"></canvas>
-                  <div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${botBoxes}</div>
-                </div>
-              </div>
-            </div>
-            ${htmlListaEventosModulo(m.codigo)}
-          </div>
-        </div>`;
-      }).join('');
-
-      state.modulos.forEach(m => {
-        const cv = document.getElementById(`canvas_${m.codigo}`);
-        dibujarCanvas30(m, cv);
-        cv.onclick = e => {
-          const r = cv.getBoundingClientRect();
-          const nx = Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / r.width));
-          const ny = Math.max(0.01, Math.min(0.99, (e.clientY - r.top) / r.height));
-          abrirModal(m.codigo, nx, ny);
-        };
-      });
-    } else {
-      cont30.classList.add('hidden');
-      otrosWrap.classList.remove('hidden');
-      aviso.textContent = `Jaula ${state.jaulaActual} • Toca sobre la red para agregar rotura o resto.`;
-      renderOtrosPlanos();
-      document.getElementById('listasOtrosModulos').innerHTML = state.modulos.map(m =>
-        `<div class="card" style="padding:12px;">${htmlListaEventosModulo(m.codigo)}</div>`
-      ).join('');
-    }
-  }
-
-  function dibujarCanvas30(mod, cv) {
-    const scrollW = cv.closest('.plano-scroll').clientWidth || 280;
-    const w = Math.max(scrollW, mod.secs * (esPC() ? 60 : 50));
-    const h = esPC()
-      ? Math.min(340, Math.max(210, Math.round(scrollW * 0.56)))
-      : Math.max(195, Math.round(scrollW * 0.66));
-    document.getElementById(`inner_${mod.codigo}`).style.width = w + 'px';
-
-    const dpr = window.devicePixelRatio || 1;
-    cv.width = w * dpr; cv.height = h * dpr;
-    cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    const c = cv.getContext('2d');
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const totalCols = mod.secs * 5;
-    const yTop = h * (4 / 18), yBot = h * (14 / 18);
-    c.fillStyle = '#DDF3EC'; c.fillRect(0, 0, w, yTop);
-    c.fillStyle = '#FDE8A6'; c.fillRect(0, yTop, w, yBot - yTop);
-    c.fillStyle = '#DDF3EC'; c.fillRect(0, yBot, w, h - yBot);
-
-    c.strokeStyle = '#4B5563'; c.lineWidth = 0.7;
-    for (let i = 1; i < totalCols; i++) {
-      if (i % 5 === 0) continue;
-      const x = w * (i / totalCols);
-      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
-    }
-    for (let r = 1; r < 18; r++) {
-      if (r === 4 || r === 14) continue;
-      const y = h * (r / 18);
-      c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
-    }
-
-    c.strokeStyle = '#111827'; c.lineWidth = 2;
-    for (let s = 0; s <= mod.secs; s++) {
-      const x = w * (s / mod.secs);
-      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
-    }
-    [0, yTop, yBot, h].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); });
-
-    const bw = Math.max(4, Math.min(6, w * 0.014));
-    c.fillStyle = '#FACC15'; c.fillRect(w * 0.5 - bw / 2, 0, bw, h);
-    c.strokeStyle = '#854D0E'; c.lineWidth = 1; c.strokeRect(w * 0.5 - bw / 2, 0, bw, h);
-
-    dibujarMarcadoresCanvas(c, w, h, state.hallazgos.filter(x => x.modulo === mod.codigo));
-  }
-
-  function renderOtrosPlanos() {
-    const tabsEl = document.getElementById('tabsCaras');
-    tabsEl.innerHTML = CARAS.map(c => {
-      const cnt = state.hallazgos.filter(h => h.cara === c.id && h.jaula === state.jaulaActual).length;
-      return `<button class="tab ${state.caraActual === c.id ? 'active' : ''}" onclick="state.caraActual='${c.id}'; renderOtrosPlanos();">${cnt > 0 ? `${c.corta} (${cnt})` : c.corta}</button>`;
-    }).join('');
-
-    const cv = document.getElementById('planoCanvasOtros');
-    const w = cv.parentElement.clientWidth - 24 || 300;
-    const h = esPC()
-      ? Math.min(390, state.caraActual === 'fondo' ? Math.round(w * 0.72) : Math.round(w * 0.58))
-      : (state.caraActual === 'fondo' ? Math.round(w * 0.8) : Math.round(w * 0.68));
-    const dpr = window.devicePixelRatio || 1;
-    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
-    const c = cv.getContext('2d');
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
-
-    c.strokeStyle = '#E3ECF5'; c.lineWidth = 1;
-    for (let i = 1; i < 16; i++) { const x = w * (i / 16); c.beginPath(); c.moveTo(x, h*0.08); c.lineTo(x, h*0.92); c.stroke(); }
-    for (let j = 1; j < 12; j++) { const y = h * (j / 12); c.beginPath(); c.moveTo(w*0.06, y); c.lineTo(w*0.94, y); c.stroke(); }
-
-    if (state.caraActual === 'fondo') {
-      c.strokeStyle = '#0D47A1'; c.lineWidth = 3; c.strokeRect(w*0.08, h*0.08, w*0.84, h*0.84);
-      [0.29, 0.5, 0.71].forEach(f => {
-        c.lineWidth = f === 0.5 ? 3 : 1.8;
-        c.beginPath(); c.moveTo(w*f, h*0.08); c.lineTo(w*f, h*0.92); c.stroke();
-        c.beginPath(); c.moveTo(w*0.08, h*f); c.lineTo(w*0.92, h*f); c.stroke();
-      });
-    } else {
-      const m = ladoMetros();
-      [0.06, 0.28, 0.50, 0.72, 0.94].forEach((rx, idx) => {
-        c.strokeStyle = (idx === 0 || idx === 4) ? '#0D47A1' : '#1976D2';
-        c.lineWidth = (idx === 0 || idx === 4) ? 3 : 1.8;
-        c.beginPath(); c.moveTo(w*rx, h*0.08); c.lineTo(w*rx, h*0.92); c.stroke();
-        c.fillStyle = '#0D47A1'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
-        c.fillText(Math.round((m/4)*idx) + 'm', w*rx, h*0.98);
-      });
-      ['Cabecero', 'Relinga 1', 'Relinga 2', 'Pie / Fondo'].forEach((nom, idx) => {
-        const ry = [0.08, 0.37, 0.66, 0.92][idx];
-        c.strokeStyle = (idx === 0 || idx === 3) ? '#0D47A1' : '#1976D2';
-        c.lineWidth = (idx === 0 || idx === 3) ? 3 : 1.8;
-        c.beginPath(); c.moveTo(w*0.06, h*ry); c.lineTo(w*0.94, h*ry); c.stroke();
-        c.fillStyle = '#0D47A1'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
-        c.fillText(nom, w*0.5, h*ry - 4);
-      });
-    }
-
-    dibujarMarcadoresCanvas(c, w, h, state.hallazgos.filter(x => x.cara === state.caraActual && x.jaula === state.jaulaActual));
-    cv.onclick = e => {
-      const r = cv.getBoundingClientRect();
-      const nx = Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / r.width));
-      const ny = Math.max(0.01, Math.min(0.99, (e.clientY - r.top) / r.height));
-      const modCod = parseInt(state.jaulaActual, 10) >= 201 ? 200 : 100;
-      abrirModal(modCod, nx, ny);
-    };
-  }
-
-  function dibujarMarcadoresCanvas(c, w, h, lista) {
-    lista.forEach(item => {
-      const cx = item.x * w, cy = item.y * h;
-      c.beginPath(); c.arc(cx, cy, 13, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
-      c.beginPath(); c.arc(cx, cy, 11, 0, Math.PI * 2);
-      c.fillStyle = item.tipo === 'rotura' ? '#b91c1c' : '#c2410c'; c.fill();
-      c.fillStyle = '#fff'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(String(item.numero), cx, cy + 0.5);
-      if (item.foto) { c.beginPath(); c.arc(cx + 9, cy - 9, 4.5, 0, Math.PI * 2); c.fillStyle = '#0D47A1'; c.fill(); }
-    });
-  }
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (!document.getElementById('pantallaPlano').classList.contains('hidden')) renderUI();
-    }, 100);
-  });
-
-  function detectarUbicacion(modCodigo, nx, ny) {
-    if (es30()) {
-      const mod = state.modulos.find(m => m.codigo === modCodigo);
-      const idx = Math.min(mod.secs - 1, Math.floor(nx * mod.secs));
-      const jImp = mod.impares[idx], jPar = mod.pares[idx];
-      const fila = Math.min(17.99, ny * 18);
-      let jTxt = '', zona = '';
-      if (fila < 4) {
-        jTxt = jImp !== undefined ? `Jaula ${jImp}` : 'Sector Sup.';
-        zona = `Pared Lateral Sup. (Fila ${Math.floor(fila) + 1})`;
-      } else if (fila < 14) {
-        jTxt = `Jaula ${fila < 9 ? (jImp ?? jPar) : (jPar ?? jImp)}`;
-        zona = `Fondo Lobero (Fila ${Math.floor(fila - 4) + 1})`;
-      } else {
-        jTxt = jPar !== undefined ? `Jaula ${jPar}` : `Sector Inf. (Jaula ${jImp})`;
-        zona = `Pared Lateral Inf. (Fila ${Math.floor(fila - 14) + 1})`;
-      }
-      if (Math.abs(fila - 4) <= 0.35) zona = 'Relinga Unión Pared Sup. / Fondo';
-      else if (Math.abs(fila - 14) <= 0.35) zona = 'Relinga Unión Fondo / Pared Inf.';
-      if (Math.abs(nx - 0.5) <= 0.02) zona += ' • Línea Central Amarilla';
-      return `${jTxt} • ${zona}`;
-    }
-    const m = ladoMetros();
-    const mx = Math.round(Math.max(0, Math.min(1, (nx - 0.06) / 0.88)) * m);
-    if (state.caraActual === 'fondo') {
-      const my = Math.round(Math.max(0, Math.min(1, (ny - 0.08) / 0.84)) * m);
-      return `Jaula ${state.jaulaActual} • Fondo (${mx} m, ${my} m)`;
-    }
-    const niv = Math.abs(ny - 0.08) <= 0.08 ? 'Cabecero'
-      : Math.abs(ny - 0.37) <= 0.08 ? 'Relinga 1'
-      : Math.abs(ny - 0.66) <= 0.08 ? 'Relinga 2'
-      : Math.abs(ny - 0.92) <= 0.08 ? 'Pie'
-      : ny < 0.37 ? 'Paño Sup.' : ny < 0.66 ? 'Paño Medio' : 'Paño Inf.';
-    return `Jaula ${state.jaulaActual} • ${niv} (${mx} m)`;
-  }
-
-  function abrirModal(modCodigo, nx, ny) {
-    draft = { editIndex: null, modulo: modCodigo, x: nx, y: ny, relinga: detectarUbicacion(modCodigo, nx, ny), tipo: 'rotura', subtipo: 'Tacho', foto: null };
-    document.getElementById('modalTitulo').textContent = `Nuevo Hallazgo #${state.hallazgos.length + 1}`;
-    document.getElementById('modalUbicacion').textContent = `Módulo ${modCodigo} • ${draft.relinga}`;
-    document.getElementById('btnGuardarModal').textContent = 'GUARDAR PUNTO';
-    document.getElementById('obsInput').value = '';
-    quitarFoto();
-    setTipo('rotura');
-    marcarChipSubtipo('Tacho');
-    document.getElementById('modalBg').classList.add('open');
-  }
-
-  function editarHallazgo(idx) {
-    const h = state.hallazgos[idx];
-    if (!h) return;
-    draft = {
-      editIndex: idx, modulo: h.modulo, x: h.x, y: h.y, relinga: h.relinga,
-      tipo: h.tipo, subtipo: h.tipo === 'resto' ? h.subtipo : 'Tacho', foto: h.foto
-    };
-    document.getElementById('modalTitulo').textContent = `Editar Hallazgo #${h.numero}`;
-    document.getElementById('modalUbicacion').textContent = `Módulo ${h.modulo} • ${h.relinga}`;
-    document.getElementById('btnGuardarModal').textContent = 'GUARDAR CAMBIOS';
-    document.getElementById('obsInput').value = h.obs || '';
-    setTipo(h.tipo);
-    marcarChipSubtipo(draft.subtipo);
-    if (h.foto) {
-      document.getElementById('fotoPreview').src = h.foto;
-      document.getElementById('previewWrap').classList.remove('hidden');
-    } else {
-      quitarFoto();
-    }
-    document.getElementById('modalBg').classList.add('open');
-  }
-
-  function cerrarModal() { document.getElementById('modalBg').classList.remove('open'); }
-
-  function setTipo(t) {
-    draft.tipo = t;
-    document.getElementById('btnTipoRotura').className = 'tipo-btn ' + (t === 'rotura' ? 'sel-rotura' : '');
-    document.getElementById('btnTipoResto').className = 'tipo-btn ' + (t === 'resto' ? 'sel-resto' : '');
-    document.getElementById('subtipoBox').classList.toggle('hidden', t === 'rotura');
-  }
-
-  function marcarChipSubtipo(val) {
-    document.querySelectorAll('#chipsResto .chip').forEach(c => {
-      c.classList.toggle('active', c.textContent.trim() === val);
-    });
-  }
-
-  function setSubtipo(btn, val) {
-    draft.subtipo = val;
-    marcarChipSubtipo(val);
-  }
-
-  function cargarFoto(ev) {
-    const file = ev.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 900, scale = img.width > maxW ? maxW / img.width : 1;
-        const c = document.createElement('canvas');
-        c.width = img.width * scale; c.height = img.height * scale;
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        draft.foto = c.toDataURL('image/jpeg', 0.7);
-        document.getElementById('fotoPreview').src = draft.foto;
-        document.getElementById('previewWrap').classList.remove('hidden');
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-    ev.target.value = '';
-  }
-
-  function quitarFoto() { draft.foto = null; document.getElementById('previewWrap').classList.add('hidden'); }
-
-  function guardarHallazgo() {
-    const obsVal = document.getElementById('obsInput').value.trim();
-    const subVal = draft.tipo === 'rotura' ? 'Rotura' : draft.subtipo;
-
-    if (draft.editIndex !== null && state.hallazgos[draft.editIndex]) {
-      const item = state.hallazgos[draft.editIndex];
-      item.tipo = draft.tipo;
-      item.subtipo = subVal;
-      item.obs = obsVal;
-      item.foto = draft.foto;
-    } else {
-      state.hallazgos.push({
-        numero: state.hallazgos.length + 1,
-        modulo: draft.modulo, cara: state.caraActual, jaula: state.jaulaActual,
-        x: draft.x, y: draft.y, relinga: draft.relinga,
-        tipo: draft.tipo, subtipo: subVal,
-        obs: obsVal, foto: draft.foto
-      });
-    }
-    guardarEstadoLocal();
-    cerrarModal(); renderUI();
-  }
-
-  function eliminarHallazgo(idx) {
-    if (idx < 0 || !confirm(`¿Eliminar el punto #${state.hallazgos[idx].numero}?`)) return;
-    state.hallazgos.splice(idx, 1);
-    state.hallazgos.forEach((h, i) => h.numero = i + 1);
-    guardarEstadoLocal();
-    renderUI();
-  }
-
-  async function generarPDF() {
-    if (!window.jspdf) { alert('Abre la app 1 vez con internet para que quede guardado el generador de PDF.'); return; }
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-    const ahora = new Date();
-    const p2 = n => String(n).padStart(2, '0');
-    const fecha = `${p2(ahora.getDate())}/${p2(ahora.getMonth()+1)}/${ahora.getFullYear()} ${p2(ahora.getHours())}:${p2(ahora.getMinutes())}`;
-
-    doc.setFillColor(14, 116, 144);
-    doc.roundedRect(12, 12, 186, 28, 2, 2, 'F');
-    doc.setTextColor(255,255,255); doc.setFontSize(14); doc.setFont(undefined,'bold');
-    doc.text('INFORME DE INSPECCION - RED LOBERA', 17, 20);
-    doc.setFontSize(10); doc.setFont(undefined,'normal');
-    doc.text(`Centro: ${state.centro}`, 17, 27);
-    doc.text(`Modulos: ${state.cantModulos} (${state.modulos.map(m=>m.codigo).join(' y ')})`, 88, 27);
-    doc.text(`Dimension: ${state.dimension} m`, 152, 27);
-    doc.setFontSize(9);
-    doc.text(`Piloto: ${state.piloto}`, 17, 34.5);
-    doc.text(`Fecha: ${fecha}`, 88, 34.5);
-    doc.text(`Total hallazgos: ${state.hallazgos.length}`, 152, 34.5);
-
-    const linksPendientes = [];
-    const textLinks = [];
-    const modPageMap = {};
-    let y = 47;
-
-    const dibujarTablaModulo = (lista, tituloTabla) => {
-      if (y + 18 > 282) { doc.addPage(); y = 16; }
-      doc.setTextColor(20,20,20); doc.setFontSize(10.5); doc.setFont(undefined,'bold');
-      doc.text(tituloTabla, 12, y); y += 3.5;
-
-      if (lista.length === 0) {
-        doc.setFontSize(9); doc.setFont(undefined,'normal'); doc.setTextColor(90,90,90);
-        doc.text('Sin roturas ni restos naufragos registrados en este modulo.', 12, y + 4);
-        y += 10;
-        return;
-      }
-
-      const cols = [12, 23, 95, 124, 170, 198];
-      const drawHeader = py => {
-        doc.setFillColor(224, 242, 254); doc.setDrawColor(160,160,160); doc.setLineWidth(0.2);
-        doc.rect(12, py, 186, 6.8, 'FD');
-        doc.setTextColor(20,20,20); doc.setFontSize(8.2); doc.setFont(undefined,'bold');
-        ['N°', 'Jaula / Ubicacion', 'Tipo', 'Observacion', 'Foto'].forEach((t, i) => doc.text(t, cols[i]+2, py+4.6));
-      };
-      drawHeader(y); y += 6.8;
-
-      lista.forEach(h => {
-        const ubic = es30() ? h.relinga : `${CARAS.find(c=>c.id===h.cara).corta} - ${h.relinga}`;
-        const lUbic = doc.splitTextToSize(ubic, 68);
-        const lObs = doc.splitTextToSize(h.obs || '-', 43);
-        const rowH = Math.max(6.8, Math.max(lUbic.length, lObs.length) * 3.8 + 2.8);
-        if (y + rowH > 282) { doc.addPage(); y = 15; drawHeader(y); y += 6.8; }
-
-        const curPage = doc.internal.getCurrentPageInfo().pageNumber;
-        doc.setDrawColor(180,180,180); doc.setLineWidth(0.2);
-        for (let i = 0; i < 5; i++) doc.rect(cols[i], y, cols[i+1]-cols[i], rowH);
-
-        doc.setTextColor(20,20,20); doc.setFontSize(8); doc.setFont(undefined,'normal');
-        doc.text(String(h.numero), (cols[0]+cols[1])/2, y + 4.3, { align: 'center' });
-        doc.text(lUbic, cols[1]+1.5, y + 4.3);
-        doc.text(h.subtipo, cols[2]+1.5, y + 4.3);
-        doc.text(lObs, cols[3]+1.5, y + 4.3);
-
-        if (h.foto) textLinks.push({ page: curPage, x: cols[4]+2, y: y + 4.3, num: h.numero });
-        else { doc.setTextColor(130,130,130); doc.text('Sin foto', cols[4]+2, y + 4.3); }
-        y += rowH;
-      });
-      y += 8;
-    };
-
-    if (es30()) {
-      state.modulos.forEach((mod, idx) => {
-        if (idx > 0 && y + 115 > 282) { doc.addPage(); y = 16; }
-        else if (idx > 0 && y > 130) { doc.addPage(); y = 16; }
-
-        const curPage = doc.internal.getCurrentPageInfo().pageNumber;
-        modPageMap[mod.codigo] = curPage;
-
-        doc.setTextColor(14, 116, 144); doc.setFontSize(11.5); doc.setFont(undefined, 'bold');
-        doc.text(`Plano Modulo ${mod.codigo} (Jaulas ${mod.inicio} al ${mod.codigo + mod.cantidad})`, 12, y);
-        y += 3.5;
-
-        const secs = mod.secs, totalCols = secs * 5;
-        const lx = 12, lw = 24, gx = 36, gw = 162, gh = 76;
-        const boxH = 5.5, gridY = y + boxH + 1.2;
-        const hPared = gh * (4/18), hFondo = gh * (10/18);
-        const secW = gw / secs;
-
-        for (let i = 0; i < secs; i++) {
-          const bx = gx + i * secW;
-          doc.setFillColor(240, 249, 255); doc.setDrawColor(14, 111, 110); doc.setLineWidth(0.3);
-          doc.rect(bx + 0.5, y, secW - 1, boxH, 'FD');
-          doc.setTextColor(15, 23, 42); doc.setFontSize(7); doc.setFont(undefined, 'bold');
-          doc.text(mod.impares[i] !== undefined ? String(mod.impares[i]) : '-', bx + secW/2, y + 3.9, { align: 'center' });
-
-          const byBot = gridY + gh + 1.2;
-          doc.setFillColor(240, 249, 255); doc.setDrawColor(14, 111, 110);
-          doc.rect(bx + 0.5, byBot, secW - 1, boxH, 'FD');
-          doc.text(mod.pares[i] !== undefined ? String(mod.pares[i]) : '-', bx + secW/2, byBot + 3.9, { align: 'center' });
-        }
-
-        doc.setFillColor(14, 111, 110);
-        doc.roundedRect(lx+1, gridY + hPared/2 - 4.5, lw-3, 9, 1.5, 1.5, 'F');
-        doc.roundedRect(lx+1, gridY + hPared + hFondo + hPared/2 - 4.5, lw-3, 9, 1.5, 1.5, 'F');
-        doc.setTextColor(255,255,255); doc.setFontSize(6); doc.setFont(undefined,'bold');
-        doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared/2 - 0.8, { align: 'center' });
-        doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared + hFondo + hPared/2 - 0.8, { align: 'center' });
-
-        doc.setDrawColor(201, 154, 24); doc.setFillColor(255,255,255);
-        doc.roundedRect(lx+1, gridY + hPared + hFondo/2 - 4.5, lw-3, 9, 1.5, 1.5, 'FD');
-        doc.setTextColor(140, 100, 0);
-        doc.text('FONDO\nLOBERO', lx + lw/2 - 0.5, gridY + hPared + hFondo/2 - 0.8, { align: 'center' });
-
-        doc.setFillColor(221, 243, 236); doc.rect(gx, gridY, gw, hPared, 'F');
-        doc.setFillColor(253, 232, 166); doc.rect(gx, gridY + hPared, gw, hFondo, 'F');
-        doc.setFillColor(221, 243, 236); doc.rect(gx, gridY + hPared + hFondo, gw, hPared, 'F');
-
-        doc.setDrawColor(75, 85, 99); doc.setLineWidth(0.2);
-        for (let c = 1; c < totalCols; c++) { if (c % 5 !== 0) doc.line(gx + gw*(c/totalCols), gridY, gx + gw*(c/totalCols), gridY + gh); }
-        for (let r = 1; r < 18; r++) { if (r !== 4 && r !== 14) doc.line(gx, gridY + gh*(r/18), gx + gw, gridY + gh*(r/18)); }
-
-        doc.setDrawColor(17, 24, 39); doc.setLineWidth(0.55);
-        for (let s = 0; s <= secs; s++) doc.line(gx + gw*(s/secs), gridY, gx + gw*(s/secs), gridY + gh);
-        [0, hPared, hPared + hFondo, gh].forEach(dy => doc.line(gx, gridY + dy, gx + gw, gridY + dy));
-
-        doc.setFillColor(250, 204, 21); doc.setDrawColor(133, 77, 14); doc.setLineWidth(0.3);
-        doc.rect(gx + gw*0.5 - 0.9, gridY, 1.8, gh, 'FD');
-
-        const listaMod = state.hallazgos.filter(h => h.modulo === mod.codigo);
-        listaMod.forEach(item => {
-          const mx = gx + item.x * gw, my = gridY + item.y * gh;
-          doc.setFillColor(item.tipo === 'rotura' ? 185 : 194, item.tipo === 'rotura' ? 28 : 65, item.tipo === 'rotura' ? 28 : 12);
-          doc.setDrawColor(255,255,255); doc.setLineWidth(0.4);
-          doc.circle(mx, my, 2.6, 'FD');
-          doc.setTextColor(255,255,255); doc.setFontSize(6.8); doc.setFont(undefined,'bold');
-          doc.text(String(item.numero), mx, my + 0.8, { align: 'center' });
-          if (item.foto) linksPendientes.push({ page: curPage, x: mx - 3, y: my - 3, w: 6, h: 6, num: item.numero });
-        });
-
-        y = gridY + gh + boxH + 5;
-        doc.setFontSize(7.8); doc.setTextColor(90,90,90); doc.setFont(undefined, 'normal');
-        doc.text('Rojo = Rotura  |  Naranjo = Resto naufrago  |  Clic en "Ver Foto" o en el numero del plano para abrir la foto.', 12, y);
-        y += 6;
-
-        dibujarTablaModulo(listaMod, `Detalle de Eventos - Modulo ${mod.codigo}`);
-      });
-    } else {
-      const cw = 59, ch = 40;
-      CARAS.forEach((c, idx) => {
-        const col = idx % 3, row = Math.floor(idx / 3);
-        const cx = 12 + col * 63.5, cy = y + row * 48;
-        doc.setTextColor(20,20,20); doc.setFontSize(8.5); doc.setFont(undefined,'bold');
-        doc.text(c.corta, cx + cw/2, cy - 1.5, { align: 'center' });
-        doc.setDrawColor(13, 71, 161); doc.setLineWidth(0.4); doc.rect(cx, cy, cw, ch);
-        state.hallazgos.filter(h => h.cara === c.id).forEach(item => {
-          const mx = cx + item.x * cw, my = cy + item.y * ch;
-          doc.setFillColor(item.tipo === 'rotura' ? 185 : 194, item.tipo === 'rotura' ? 28 : 65, item.tipo === 'rotura' ? 28 : 12);
-          doc.circle(mx, my, 2.3, 'F');
-          doc.setTextColor(255,255,255); doc.setFontSize(6.5);
-          doc.text(String(item.numero), mx, my + 0.8, { align: 'center' });
-          if (item.foto) linksPendientes.push({ page: 1, x: mx - 2.5, y: my - 2.5, w: 5, h: 5, num: item.numero });
-        });
-      });
-      y += 98;
-      state.modulos.forEach(mod => {
-        modPageMap[mod.codigo] = 1;
-        dibujarTablaModulo(state.hallazgos.filter(h => h.modulo === mod.codigo), `Detalle de Eventos - Modulo ${mod.codigo}`);
-      });
-    }
-
-    const conFotos = state.hallazgos.filter(h => h.foto);
-    const fotoPages = {};
-    if (conFotos.length > 0) {
-      doc.addPage();
-      let fy = 18;
-      doc.setTextColor(20,20,20); doc.setFontSize(14); doc.setFont(undefined,'bold');
-      doc.text('Anexo Fotografico (Todos los Modulos)', 12, fy); fy += 8;
-
-      conFotos.forEach(h => {
-        if (fy + 95 > 285) { doc.addPage(); fy = 18; }
-        fotoPages[h.numero] = doc.internal.getCurrentPageInfo().pageNumber;
-        doc.setDrawColor(180,180,180); doc.roundedRect(12, fy, 186, 90, 2, 2);
-        doc.setTextColor(20,20,20); doc.setFontSize(11); doc.setFont(undefined,'bold');
-        doc.text(`Foto #${h.numero} - ${h.subtipo} (Modulo ${h.modulo})`, 16, fy + 7);
-        doc.setTextColor(2, 132, 199); doc.setFontSize(9); doc.setFont(undefined,'normal');
-        doc.textWithLink(`Volver al Modulo ${h.modulo}`, 160, fy + 7, { pageNumber: modPageMap[h.modulo] || 1 });
-        doc.setTextColor(90,90,90); doc.setFontSize(8.5);
-        doc.text(`Ubicacion: ${h.relinga}${h.obs ? ' | Obs: ' + h.obs : ''}`, 16, fy + 13);
-        doc.addImage(h.foto, 'JPEG', 45, fy + 16, 120, 70, undefined, 'FAST');
-        fy += 96;
-      });
-    }
-
-    linksPendientes.forEach(lk => { if (fotoPages[lk.num]) { doc.setPage(lk.page); doc.link(lk.x, lk.y, lk.w, lk.h, { pageNumber: fotoPages[lk.num] }); } });
-    textLinks.forEach(tl => {
-      if (fotoPages[tl.num]) {
-        doc.setPage(tl.page);
-        const txt = `Ver Foto #${tl.num}`;
-        doc.setTextColor(2, 132, 199); doc.setFontSize(8); doc.setFont(undefined,'bold');
-        doc.textWithLink(txt, tl.x, tl.y, { pageNumber: fotoPages[tl.num] });
-        doc.setDrawColor(2, 132, 199); doc.setLineWidth(0.25);
-        doc.line(tl.x, tl.y + 0.7, tl.x + doc.getTextWidth(txt), tl.y + 0.7);
-      }
-    });
-
-    const nombre = `Informe_Lobera_${state.centro.replace(/\s+/g,'_')}.pdf`;
-    try {
-      const file = new File([doc.output('blob')], nombre, { type: 'application/pdf' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: nombre }); return; }
-    } catch (_) {}
-    doc.save(nombre);
-  }
-
-  onCambioCantModulos();
-  revisarInspeccionGuardada();
-</script>
-</body>
-</html>
+          <option
