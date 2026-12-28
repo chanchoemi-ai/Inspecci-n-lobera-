@@ -108,18 +108,7 @@
         <span><span class="dot" style="background:#D97706;"></span>Resto Náufrago</span>
         <span><span class="dot" style="background:#0B2545;"></span>Con foto</span>
       </div>
-      <div id="modulosContainer30"></div>
-      <div id="otrosPlanosWrap" class="hidden">
-        <div class="otros-grid">
-          <div class="card" style="padding:12px;">
-            <label for="jaulaSelect" style="margin:0 0 6px; font-size:14px;">Jaula seleccionada:</label>
-            <select id="jaulaSelect" onchange="state.jaulaActual=this.value; renderOtrosPlanos();" style="padding:9px; font-size:15px;"></select>
-            <div id="tabsCaras" class="tabs" style="padding:10px 0 4px; border:none; background:none;"></div>
-            <canvas id="planoCanvasOtros" class="plano-canvas" style="width:100%; border:2px solid var(--fjord); border-radius:10px;"></canvas>
-          </div>
-          <div id="listasOtrosModulos"></div>
-        </div>
-      </div>
+      <div id="modulosContainer"></div>
     </div>
     <div class="footer-pdf"><button type="button" class="btn btn-azul" onclick="generarPDF()">GENERAR INFORME PDF</button></div>
   </div>
@@ -178,7 +167,7 @@
     </div>
   </div>
 
-  <div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">v5</div>
+  <div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">v6</div>
   <script>
     window.onerror = function(msg, src, line) {
       alert('Error en ' + src + ' (línea ' + line + '): ' + msg);
