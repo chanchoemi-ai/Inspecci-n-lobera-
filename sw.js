@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lobera-offline-v3';
+const CACHE_NAME = 'lobera-offline-v4';
 const ASSETS = [
   './',
   './index.html',
