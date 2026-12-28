@@ -1,8 +1,18 @@
 {
+  "id": "./",
   "name": "Inspección Red Lobera",
   "short_name": "Red Lobera",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#eff6ff",
-  "theme_color": "#0e7490"
+  "theme_color": "#0e7490",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
