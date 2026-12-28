@@ -6,50 +6,107 @@
   <title>Inspección Red Lobera</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    :root { --azul: #0D47A1; --verde: #1B5E20; --fondo: #F2F5F9; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--fondo); color: #1f2937; }
-    header { background: var(--azul); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    header h1 { margin: 0; font-size: 17px; }
-    header small { display: block; opacity: .88; font-size: 12.5px; margin-top: 2px; }
-    .container { max-width: 820px; margin: 0 auto; padding: 14px; }
-    .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 14px; }
-    .info-box { background: #E3F2FD; border: 1px solid #90CAF9; color: var(--azul); padding: 12px 14px; border-radius: 10px; font-weight: 600; margin-bottom: 16px; }
-    label { display: block; font-weight: 700; margin: 14px 0 6px; font-size: 16px; }
+    :root { --azul: #0D47A1; --verde: #1B5E20; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; color: #0f172a;
+      background: linear-gradient(145deg, #dbeafe 0%, #eff6ff 45%, #e0f2fe 100%);
+      background-attachment: fixed;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, rgba(255,255,255,0.72), rgba(224,242,254,0.52));
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255,255,255,0.85);
+      box-shadow: 0 8px 24px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95);
+      color: #0f172a; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hdr-brand { display: flex; align-items: center; gap: 10px; }
+    .hdr-glass-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(14,116,144,0.88), rgba(37,99,235,0.88));
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px;
+      box-shadow: 0 4px 10px rgba(37,99,235,0.28), inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+    header small { display: block; color: #334155; font-size: 12.5px; margin-top: 1px; font-weight: 600; }
+
+    .container { max-width: 840px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.92);
+      border-radius: 16px; padding: 18px;
+      box-shadow: 0 6px 20px rgba(15,23,42,0.06); margin-bottom: 14px;
+    }
+    .info-box {
+      background: rgba(224,242,254,0.75); border: 1px solid rgba(125,211,252,0.8);
+      color: #0369a1; padding: 11px 14px; border-radius: 11px; font-weight: 600; margin-bottom: 14px; font-size: 14.5px;
+    }
+    label { display: block; font-weight: 700; margin: 13px 0 6px; font-size: 15.5px; color: #1e293b; }
     input[type="text"], input[type="number"], select, textarea {
-      width: 100%; padding: 12px 14px; font-size: 17px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #fff;
+      width: 100%; padding: 12px 14px; font-size: 16.5px; border: 1.5px solid #cbd5e1;
+      border-radius: 11px; background: rgba(255,255,255,0.95); color: #0f172a;
+    }
+    .preview-jaulas {
+      margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13px;
+      background: rgba(241,245,249,0.9); border: 1px solid #cbd5e1; color: #334155;
     }
     .btn {
-      width: 100%; padding: 15px; font-size: 17px; font-weight: 700; border: none; border-radius: 12px;
+      width: 100%; padding: 15px; font-size: 17px; font-weight: 700; border: none; border-radius: 13px;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .btn-verde { background: var(--verde); color: #fff; }
-    .btn-azul { background: var(--azul); color: #fff; }
-    .btn-sec { background: #e2e8f0; color: #1e293b; padding: 8px 12px; font-size: 13px; width: auto; border-radius: 8px; white-space: nowrap; }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: #fff; border-bottom: 1px solid #e2e8f0; }
-    .tab { padding: 10px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; background: #E8EEF5; color: var(--azul); cursor: pointer; white-space: nowrap; }
-    .tab.active { background: var(--azul); color: #fff; }
-    .aviso { background: #FFF8E1; color: #5D4037; text-align: center; padding: 8px 12px; font-size: 13.5px; font-weight: 600; }
-    .plano-outer { background: #fff; border: 2px solid #1565C0; border-radius: 12px; padding: 8px; display: flex; gap: 6px; align-items: stretch; }
-    .labels-col { width: 66px; flex-shrink: 0; display: flex; flex-direction: column; }
-    .labels-pad { height: 28px; flex-shrink: 0; }
+    .btn-verde { background: linear-gradient(135deg, #15803d, #166534); color: #fff; box-shadow: 0 4px 12px rgba(22,101,52,0.25); }
+    .btn-azul { background: linear-gradient(135deg, #0369a1, #1d4ed8); color: #fff; box-shadow: 0 4px 14px rgba(29,78,216,0.28); }
+    .btn-sec {
+      background: rgba(255,255,255,0.75); border: 1px solid rgba(148,163,184,0.5);
+      color: #0f172a; padding: 8px 12px; font-size: 13px; width: auto; border-radius: 10px; white-space: nowrap;
+    }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: rgba(255,255,255,0.7); border-bottom: 1px solid #e2e8f0; }
+    .tab { padding: 10px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; background: #e2e8f0; color: #0f172a; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: #0284c7; color: #fff; }
+    .aviso { background: rgba(254,243,199,0.88); color: #78350f; text-align: center; padding: 8px 12px; font-size: 13.5px; font-weight: 600; }
+
+    .modulo-card {
+      background: rgba(255,255,255,0.92); border: 1.5px solid rgba(14,116,144,0.35);
+      border-radius: 14px; padding: 10px; margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+    }
+    .modulo-card.destacado { border-color: #0284c7; box-shadow: 0 6px 20px rgba(2,132,199,0.16); }
+    .modulo-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 4px 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px;
+    }
+    .modulo-badge {
+      background: linear-gradient(135deg, #0e7490, #0369a1); color: #fff;
+      font-weight: 800; font-size: 13.5px; padding: 5px 10px; border-radius: 8px;
+    }
+    .modulo-sub { font-size: 12.5px; font-weight: 700; color: #475569; }
+
+    .plano-outer { display: flex; gap: 6px; align-items: stretch; }
+    .labels-col { width: 64px; flex-shrink: 0; display: flex; flex-direction: column; }
+    .labels-pad { height: 26px; flex-shrink: 0; }
     .labels-mid { flex: 1; display: flex; flex-direction: column; }
     .lbl-pared { height: 22.22%; display: flex; align-items: center; justify-content: center; }
     .lbl-fondo { height: 55.56%; display: flex; align-items: center; justify-content: center; border-right: 2px solid #C99A18; padding-right: 3px; }
-    .badge-pared { background: #0E6F6E; color: #fff; font-size: 8.5px; font-weight: 700; text-align: center; padding: 5px 3px; border-radius: 5px; line-height: 1.15; width: 100%; }
-    .badge-fondo { background: #fff; color: #8C6400; border: 1.5px solid #C99A18; font-size: 8.5px; font-weight: 700; text-align: center; padding: 6px 2px; border-radius: 5px; line-height: 1.15; width: 100%; }
+    .badge-pared { background: #0E6F6E; color: #fff; font-size: 8px; font-weight: 700; text-align: center; padding: 4px 2px; border-radius: 5px; line-height: 1.15; width: 100%; }
+    .badge-fondo { background: #fff; color: #8C6400; border: 1.5px solid #C99A18; font-size: 8px; font-weight: 700; text-align: center; padding: 5px 2px; border-radius: 5px; line-height: 1.15; width: 100%; }
     .plano-scroll { flex: 1; overflow-x: auto; min-width: 0; }
-    .jaulas-row { display: grid; gap: 2px; height: 26px; align-items: center; }
-    .jaula-box { background: #F0F9FF; border: 1.5px solid #0E6F6E; color: #0F172A; font-weight: 800; font-size: 12px; text-align: center; padding: 3px 1px; border-radius: 4px; }
+    .jaulas-row { display: grid; gap: 2px; height: 24px; align-items: center; }
+    .jaula-box { background: #F0F9FF; border: 1.5px solid #0E6F6E; color: #0F172A; font-weight: 800; font-size: 11.5px; text-align: center; padding: 2px 1px; border-radius: 4px; }
     .jaula-box.vacia { background: #f8fafc; border: 1px dashed #cbd5e1; color: #94a3b8; }
-    canvas#planoCanvas { display: block; cursor: crosshair; touch-action: manipulation; margin: 2px 0; }
-    .leyenda { display: flex; justify-content: center; gap: 16px; margin: 10px 0 16px; font-size: 13px; flex-wrap: wrap; }
+    canvas.plano-canvas { display: block; cursor: crosshair; touch-action: manipulation; margin: 2px 0; }
+
+    .leyenda { display: flex; justify-content: center; gap: 16px; margin: 8px 0 14px; font-size: 13px; flex-wrap: wrap; }
     .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 5px; }
-    .item-card { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+    .item-card { background: rgba(255,255,255,0.92); border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
     .num-circle { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
     .btn-del { background: none; border: none; color: #dc2626; font-size: 22px; cursor: pointer; padding: 4px 8px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
     .modal-bg.open { display: flex; }
     .modal { background: #fff; width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 90vh; overflow-y: auto; }
     .tipo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
@@ -67,24 +124,43 @@
 
   <!-- PANTALLA 1 -->
   <div id="pantallaDatos">
-    <header><h1>Inspección Red Lobera</h1></header>
+    <header>
+      <div class="hdr-brand">
+        <div class="hdr-glass-icon">🕸️</div>
+        <div>
+          <h1>Inspección Red Lobera</h1>
+          <small>Control de Redes y Relingas</small>
+        </div>
+      </div>
+    </header>
     <div class="container">
       <div class="card">
-        <div class="info-box">Paso 1: Completa los datos del centro y la cantidad de jaulas.</div>
+        <div class="info-box">Paso 1: Completa los datos del centro, módulos y jaulas.</div>
 
         <label for="centro">Centro de Cultivo</label>
         <input type="text" id="centro" placeholder="Ej: Metrencue" />
 
-        <label for="cantJaulas">Números de Jaulas</label>
-        <input type="number" id="cantJaulas" min="1" max="30" placeholder="Ej: 10" />
-
-        <label for="inicioJaula">Numeración comienza desde</label>
-        <select id="inicioJaula">
-          <option value="1" selected>Desde 1 (1, 2, 3, 4...)</option>
-          <option value="101">Desde 101 (101, 102, 103...)</option>
-          <option value="201">Desde 201 (201, 202, 203...)</option>
-          <option value="301">Desde 301 (301, 302, 303...)</option>
+        <label for="cantModulos">Cantidad de Módulos del Centro</label>
+        <select id="cantModulos" onchange="onCambioCantModulos()">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
         </select>
+
+        <label for="moduloSelect">Módulo</label>
+        <select id="moduloSelect" onchange="actualizarPreviewJaulas()">
+          <option value="100">100</option>
+          <option value="200">200</option>
+        </select>
+
+        <label id="lblJaulas100" for="cantJaulas100">Números de Jaulas - Módulo 100</label>
+        <input type="number" id="cantJaulas100" min="1" max="30" placeholder="Ej: 10" oninput="actualizarPreviewJaulas()" />
+
+        <div id="wrapJaulas200">
+          <label for="cantJaulas200">Números de Jaulas - Módulo 200</label>
+          <input type="number" id="cantJaulas200" min="1" max="30" placeholder="Ej: 10" oninput="actualizarPreviewJaulas()" />
+        </div>
+
+        <div id="previewJaulas" class="preview-jaulas">Ingresa la cantidad de jaulas por módulo.</div>
 
         <label for="dimension">Dimensión de la Jaula</label>
         <select id="dimension">
@@ -93,7 +169,7 @@
           <option value="20x20">20x20 metros</option>
         </select>
 
-        <div style="margin-top:24px;">
+        <div style="margin-top:22px;">
           <button class="btn btn-verde" onclick="irAlPlano()">IR AL PLANO DE LA RED</button>
         </div>
       </div>
@@ -103,38 +179,27 @@
   <!-- PANTALLA 2 -->
   <div id="pantallaPlano" class="hidden">
     <header>
-      <div>
-        <h1 id="hdrTitulo">Centro</h1>
-        <small id="hdrSub">Dimensión</small>
+      <div class="hdr-brand">
+        <div class="hdr-glass-icon">📋</div>
+        <div>
+          <h1 id="hdrTitulo">Centro</h1>
+          <small id="hdrSub">Dimensión</small>
+        </div>
       </div>
       <button class="btn btn-sec" onclick="volverADatos()">Editar datos</button>
     </header>
 
-    <div id="jaulaSelectorBox" class="hidden" style="background:#fff; padding:8px 14px; border-bottom:1px solid #e2e8f0;">
-      <label for="jaulaSelect" style="margin:0 0 4px; font-size:13px;">Jaula seleccionada:</label>
-      <select id="jaulaSelect" onchange="state.jaulaActual=this.value; renderUI();" style="padding:8px; font-size:15px;"></select>
-    </div>
-    <div id="tabsCaras" class="tabs hidden"></div>
     <div id="avisoTexto" class="aviso"></div>
 
     <div class="container">
-      <div class="plano-outer">
-        <div id="labels30" class="labels-col hidden">
-          <div class="labels-pad"></div>
-          <div class="labels-mid">
-            <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
-            <div class="lbl-fondo"><div class="badge-fondo">FONDO<br>LOBERO</div></div>
-            <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
-          </div>
-          <div class="labels-pad"></div>
-        </div>
+      <div id="modulosContainer30"></div>
 
-        <div class="plano-scroll">
-          <div id="planoInner">
-            <div id="jaulasTop" class="jaulas-row hidden"></div>
-            <canvas id="planoCanvas"></canvas>
-            <div id="jaulasBot" class="jaulas-row hidden"></div>
-          </div>
+      <div id="otrosPlanosWrap" class="hidden">
+        <div class="card" style="padding:12px;">
+          <label for="jaulaSelect" style="margin:0 0 6px; font-size:14px;">Jaula seleccionada:</label>
+          <select id="jaulaSelect" onchange="state.jaulaActual=this.value; renderOtrosPlanos();" style="padding:9px; font-size:15px;"></select>
+          <div id="tabsCaras" class="tabs" style="padding:10px 0 4px; border:none; background:none;"></div>
+          <canvas id="planoCanvasOtros" class="plano-canvas" style="width:100%; border:2px solid #0284c7; border-radius:10px;"></canvas>
         </div>
       </div>
 
@@ -157,7 +222,7 @@
   <div id="modalBg" class="modal-bg">
     <div class="modal">
       <h2 style="margin:0 0 4px;" id="modalTitulo">Nuevo Hallazgo #1</h2>
-      <div id="modalUbicacion" style="color:#0D47A1; font-weight:700; font-size:14px; margin-bottom:14px;"></div>
+      <div id="modalUbicacion" style="color:#0369a1; font-weight:700; font-size:14px; margin-bottom:14px;"></div>
 
       <label>¿Qué encontraste?</label>
       <div class="tipo-grid">
@@ -203,10 +268,11 @@
 
 <script>
   let state = {
-    centro: '', cantJaulas: 10, inicioJaula: 1, impares: [], pares: [],
-    dimension: '30x30', caraActual: 'plano30', jaulaActual: '1', hallazgos: []
+    centro: '', cantModulos: 2, moduloInicioSel: 100, cant100: 0, cant200: 0,
+    modulos: [], dimension: '30x30', caraActual: 'cara1', jaulaActual: '101', hallazgos: []
   };
-  let draft = { x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
+  let draft = { modulo: 100, x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
+
   const CARAS = [
     { id: 'cara1', corta: 'Cara 1', full: 'Cara 1 (Pasillo / Norte)' },
     { id: 'cara2', corta: 'Cara 2', full: 'Cara 2 (Este)' },
@@ -215,55 +281,115 @@
     { id: 'fondo', corta: 'Fondo', full: 'Fondo de Red' }
   ];
 
-  const canvas = document.getElementById('planoCanvas');
-  const ctx = canvas.getContext('2d');
-
   function es30() { return state.dimension === '30x30'; }
   function ladoMetros() { return state.dimension === '30x30' ? 30 : (state.dimension === '20x20' ? 20 : 40); }
-  function numSecciones() { return Math.max(1, Math.max(state.impares.length, state.pares.length)); }
 
-  function calcularJaulas(cant, inicio) {
-    const imp = [], par = [];
-    for (let i = 0; i < cant; i++) {
-      const n = inicio + i;
+  function onCambioCantModulos() {
+    const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
+    const modSel = document.getElementById('moduloSelect');
+    const op200 = modSel.querySelector('option[value="200"]');
+    const wrap200 = document.getElementById('wrapJaulas200');
+    const lbl100 = document.getElementById('lblJaulas100');
+
+    if (cantMod === 1) {
+      op200.disabled = true;
+      op200.hidden = true;
+      modSel.value = '100';
+      wrap200.classList.add('hidden');
+      lbl100.textContent = 'Números de Jaulas';
+    } else {
+      op200.disabled = false;
+      op200.hidden = false;
+      wrap200.classList.remove('hidden');
+      lbl100.textContent = 'Números de Jaulas - Módulo 100';
+    }
+    actualizarPreviewJaulas();
+  }
+
+  function crearModuloObj(codigo, cantidad) {
+    const imp = [], par = [], todas = [];
+    for (let i = 1; i <= cantidad; i++) {
+      const n = codigo + i;
+      todas.push(n);
       if (n % 2 !== 0) imp.push(n); else par.push(n);
     }
     imp.sort((a, b) => a - b);
     par.sort((a, b) => a - b);
-    return { imp, par };
+    return {
+      codigo, inicio: codigo + 1, cantidad,
+      impares: imp, pares: par, todas,
+      secs: Math.max(1, Math.max(imp.length, par.length))
+    };
+  }
+
+  function construirListaModulos(cantMod, modSel, c100, c200) {
+    if (cantMod === 1) return [crearModuloObj(100, c100)];
+    const m100 = crearModuloObj(100, c100);
+    const m200 = crearModuloObj(200, c200);
+    return modSel === 200 ? [m200, m100] : [m100, m200];
+  }
+
+  function actualizarPreviewJaulas() {
+    const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
+    const c100 = parseInt(document.getElementById('cantJaulas100').value, 10);
+    const c200 = parseInt(document.getElementById('cantJaulas200').value, 10);
+    const box = document.getElementById('previewJaulas');
+
+    let html = '';
+    if (c100 && c100 >= 1) {
+      const n1 = Math.min(30, c100);
+      html += `<div><b>Módulo 100:</b> ${n1} jaulas (101 al ${100 + n1})</div>`;
+    } else {
+      html += `<div><b>Módulo 100:</b> ingresa cantidad de jaulas</div>`;
+    }
+    if (cantMod === 2) {
+      if (c200 && c200 >= 1) {
+        const n2 = Math.min(30, c200);
+        html += `<div><b>Módulo 200:</b> ${n2} jaulas (201 al ${200 + n2})</div>`;
+      } else {
+        html += `<div><b>Módulo 200:</b> ingresa cantidad de jaulas</div>`;
+      }
+    }
+    box.innerHTML = html;
   }
 
   function irAlPlano() {
     const c = document.getElementById('centro').value.trim();
-    const cantRaw = parseInt(document.getElementById('cantJaulas').value, 10);
-    const ini = parseInt(document.getElementById('inicioJaula').value, 10) || 1;
+    const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
+    const modSel = parseInt(document.getElementById('moduloSelect').value, 10);
+    const c100Raw = parseInt(document.getElementById('cantJaulas100').value, 10);
+    const c200Raw = parseInt(document.getElementById('cantJaulas200').value, 10);
     const d = document.getElementById('dimension').value;
 
-    if (!c || !cantRaw || cantRaw < 1) { alert('Ingresa el Centro y la cantidad de jaulas (ej: 10).'); return; }
-    const cant = Math.min(30, Math.max(1, cantRaw));
+    if (!c) { alert('Ingresa el nombre del Centro de Cultivo.'); return; }
+    if (!c100Raw || c100Raw < 1) { alert('Ingresa el número de jaulas del Módulo 100.'); return; }
+    if (cantMod === 2 && (!c200Raw || c200Raw < 1)) { alert('Ingresa el número de jaulas del Módulo 200.'); return; }
 
-    if ((state.dimension !== d || state.cantJaulas !== cant || state.inicioJaula !== ini) && state.hallazgos.length > 0) {
-      if (!confirm('Al cambiar jaulas o dimensión se limpiarán los puntos actuales. ¿Continuar?')) return;
+    const c100 = Math.min(30, c100Raw);
+    const c200 = cantMod === 2 ? Math.min(30, c200Raw) : 0;
+    const mods = construirListaModulos(cantMod, modSel, c100, c200);
+
+    if ((state.dimension !== d || state.cantModulos !== cantMod || state.cant100 !== c100 || state.cant200 !== c200) && state.hallazgos.length > 0) {
+      if (!confirm('Al cambiar módulos, jaulas o dimensión se limpiarán los puntos actuales. ¿Continuar?')) return;
       state.hallazgos = [];
     }
 
-    const { imp, par } = calcularJaulas(cant, ini);
-    state.centro = c; state.cantJaulas = cant; state.inicioJaula = ini;
-    state.impares = imp; state.pares = par; state.dimension = d;
-    state.caraActual = es30() ? 'plano30' : 'cara1';
-    state.jaulaActual = String(ini);
-
-    const sel = document.getElementById('jaulaSelect');
-    sel.innerHTML = '';
-    for (let i = 0; i < cant; i++) {
-      const n = ini + i;
-      sel.innerHTML += `<option value="${n}">Jaula ${n}</option>`;
-    }
+    state.centro = c; state.cantModulos = cantMod; state.moduloInicioSel = modSel;
+    state.cant100 = c100; state.cant200 = c200; state.modulos = mods; state.dimension = d;
+    state.caraActual = 'cara1'; state.jaulaActual = String(mods[0].inicio);
 
     document.getElementById('pantallaDatos').classList.add('hidden');
     document.getElementById('pantallaPlano').classList.remove('hidden');
-    document.getElementById('hdrTitulo').textContent = `${c} • ${cant} Jaulas (${ini} al ${ini + cant - 1})`;
+    document.getElementById('hdrTitulo').textContent = `${c} • ${cantMod} ${cantMod === 1 ? 'Módulo' : 'Módulos'}`;
     document.getElementById('hdrSub').textContent = `Dimensión: ${d} m`;
+
+    if (!es30()) {
+      const sel = document.getElementById('jaulaSelect');
+      sel.innerHTML = '';
+      mods.forEach(m => m.todas.forEach(n => {
+        sel.innerHTML += `<option value="${n}">Módulo ${m.codigo} - Jaula ${n}</option>`;
+      }));
+    }
     renderUI();
   }
 
@@ -273,195 +399,224 @@
   }
 
   function renderUI() {
-    const tabsEl = document.getElementById('tabsCaras');
-    const labels30 = document.getElementById('labels30');
-    const jTop = document.getElementById('jaulasTop');
-    const jBot = document.getElementById('jaulasBot');
-    const jSelBox = document.getElementById('jaulaSelectorBox');
+    const cont30 = document.getElementById('modulosContainer30');
+    const otrosWrap = document.getElementById('otrosPlanosWrap');
     const aviso = document.getElementById('avisoTexto');
 
     if (es30()) {
-      tabsEl.classList.add('hidden');
-      jSelBox.classList.add('hidden');
-      labels30.classList.remove('hidden');
-      jTop.classList.remove('hidden');
-      jBot.classList.remove('hidden');
+      otrosWrap.classList.add('hidden');
+      cont30.classList.remove('hidden');
+      aviso.textContent = state.cantModulos === 2
+        ? 'Planos separados por Módulo (impares arriba, pares abajo). Toca cualquier punto para registrar.'
+        : 'Plano Módulo 100 (impares arriba, pares abajo). Toca un punto para registrar.';
 
-      const secs = numSecciones();
-      jTop.style.gridTemplateColumns = `repeat(${secs}, 1fr)`;
-      jBot.style.gridTemplateColumns = `repeat(${secs}, 1fr)`;
-      jTop.innerHTML = '';
-      jBot.innerHTML = '';
-      for (let i = 0; i < secs; i++) {
-        jTop.innerHTML += state.impares[i] !== undefined
-          ? `<div class="jaula-box">${state.impares[i]}</div>`
-          : `<div class="jaula-box vacia">-</div>`;
-        jBot.innerHTML += state.pares[i] !== undefined
-          ? `<div class="jaula-box">${state.pares[i]}</div>`
-          : `<div class="jaula-box vacia">-</div>`;
-      }
-      aviso.textContent = `Plano 30x30 (${state.cantJaulas} jaulas: impares arriba, pares abajo). Toca un punto para registrar.`;
-    } else {
-      labels30.classList.add('hidden');
-      jTop.classList.add('hidden');
-      jBot.classList.add('hidden');
-      jSelBox.classList.remove('hidden');
-      tabsEl.classList.remove('hidden');
-      tabsEl.innerHTML = CARAS.map(c => {
-        const cnt = state.hallazgos.filter(h => h.cara === c.id && h.jaula === state.jaulaActual).length;
-        return `<button class="tab ${state.caraActual === c.id ? 'active' : ''}" onclick="cambiarCara('${c.id}')">${cnt > 0 ? `${c.corta} (${cnt})` : c.corta}</button>`;
+      cont30.innerHTML = state.modulos.map(m => {
+        const cantPts = state.hallazgos.filter(h => h.modulo === m.codigo).length;
+        const dest = (state.cantModulos === 2 && m.codigo === state.moduloInicioSel) ? 'destacado' : '';
+        let topBoxes = '', botBoxes = '';
+        for (let i = 0; i < m.secs; i++) {
+          topBoxes += m.impares[i] !== undefined ? `<div class="jaula-box">${m.impares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
+          botBoxes += m.pares[i] !== undefined ? `<div class="jaula-box">${m.pares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
+        }
+        return `<div class="modulo-card ${dest}">
+          <div class="modulo-hdr">
+            <span class="modulo-badge">MÓDULO ${m.codigo}</span>
+            <span class="modulo-sub">Jaulas ${m.inicio} al ${m.codigo + m.cantidad}${cantPts > 0 ? ` • ${cantPts} obs.` : ''}</span>
+          </div>
+          <div class="plano-outer">
+            <div class="labels-col">
+              <div class="labels-pad"></div>
+              <div class="labels-mid">
+                <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
+                <div class="lbl-fondo"><div class="badge-fondo">FONDO<br>LOBERO</div></div>
+                <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
+              </div>
+              <div class="labels-pad"></div>
+            </div>
+            <div class="plano-scroll">
+              <div id="inner_${m.codigo}">
+                <div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${topBoxes}</div>
+                <canvas id="canvas_${m.codigo}" class="plano-canvas"></canvas>
+                <div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${botBoxes}</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
       }).join('');
-      const obj = CARAS.find(c => c.id === state.caraActual);
-      aviso.textContent = `Jaula ${state.jaulaActual} • Toca el punto exacto en "${obj.full}".`;
+
+      state.modulos.forEach(m => {
+        const cv = document.getElementById(`canvas_${m.codigo}`);
+        dibujarCanvas30(m, cv);
+        cv.onclick = e => {
+          const r = cv.getBoundingClientRect();
+          const nx = Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / r.width));
+          const ny = Math.max(0.01, Math.min(0.99, (e.clientY - r.top) / r.height));
+          abrirModal(m.codigo, nx, ny);
+        };
+      });
+    } else {
+      cont30.classList.add('hidden');
+      otrosWrap.classList.remove('hidden');
+      aviso.textContent = `Jaula ${state.jaulaActual} • Toca sobre la red para agregar rotura o resto.`;
+      renderOtrosPlanos();
     }
-    dibujarPlano();
     renderLista();
   }
 
-  function cambiarCara(id) { state.caraActual = id; renderUI(); }
+  function dibujarCanvas30(mod, cv) {
+    const scrollW = cv.closest('.plano-scroll').clientWidth || 280;
+    const w = Math.max(scrollW, mod.secs * 50);
+    const h = Math.max(195, Math.round(scrollW * 0.66));
+    document.getElementById(`inner_${mod.codigo}`).style.width = w + 'px';
 
-  function dibujarPlano() {
-    const scrollW = canvas.closest('.plano-scroll').clientWidth || 300;
-    const secs = numSecciones();
-    const w = es30() ? Math.max(scrollW, secs * 52) : scrollW;
-    const h = es30() ? Math.max(200, Math.round(scrollW * 0.68)) : (state.caraActual === 'fondo' ? Math.round(w * 0.82) : Math.round(w * 0.70));
-
-    document.getElementById('planoInner').style.width = w + 'px';
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+    cv.width = w * dpr; cv.height = h * dpr;
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    if (es30()) {
-      const totalCols = secs * 5;
-      const yTop = h * (4 / 18), yBot = h * (14 / 18);
-      ctx.fillStyle = '#DDF3EC'; ctx.fillRect(0, 0, w, yTop);
-      ctx.fillStyle = '#FDE8A6'; ctx.fillRect(0, yTop, w, yBot - yTop);
-      ctx.fillStyle = '#DDF3EC'; ctx.fillRect(0, yBot, w, h - yBot);
+    const totalCols = mod.secs * 5;
+    const yTop = h * (4 / 18), yBot = h * (14 / 18);
+    c.fillStyle = '#DDF3EC'; c.fillRect(0, 0, w, yTop);
+    c.fillStyle = '#FDE8A6'; c.fillRect(0, yTop, w, yBot - yTop);
+    c.fillStyle = '#DDF3EC'; c.fillRect(0, yBot, w, h - yBot);
 
-      ctx.strokeStyle = '#4B5563'; ctx.lineWidth = 0.7;
-      for (let c = 1; c < totalCols; c++) {
-        if (c % 5 === 0) continue;
-        const x = w * (c / totalCols);
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      for (let r = 1; r < 18; r++) {
-        if (r === 4 || r === 14) continue;
-        const y = h * (r / 18);
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
-
-      ctx.strokeStyle = '#111827'; ctx.lineWidth = 2;
-      for (let s = 0; s <= secs; s++) {
-        const x = w * (s / secs);
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      [0, yTop, yBot, h].forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); });
-
-      const bw = Math.max(4, Math.min(6, w * 0.014));
-      ctx.fillStyle = '#FACC15'; ctx.fillRect(w * 0.5 - bw / 2, 0, bw, h);
-      ctx.strokeStyle = '#854D0E'; ctx.lineWidth = 1; ctx.strokeRect(w * 0.5 - bw / 2, 0, bw, h);
-    } else {
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#E3ECF5'; ctx.lineWidth = 1;
-      for (let i = 1; i < 16; i++) { const x = w * (i / 16); ctx.beginPath(); ctx.moveTo(x, h*0.08); ctx.lineTo(x, h*0.92); ctx.stroke(); }
-      for (let j = 1; j < 12; j++) { const y = h * (j / 12); ctx.beginPath(); ctx.moveTo(w*0.06, y); ctx.lineTo(w*0.94, y); ctx.stroke(); }
-
-      if (state.caraActual === 'fondo') {
-        ctx.strokeStyle = '#0D47A1'; ctx.lineWidth = 3; ctx.strokeRect(w*0.08, h*0.08, w*0.84, h*0.84);
-        [0.29, 0.5, 0.71].forEach(f => {
-          ctx.lineWidth = f === 0.5 ? 3 : 1.8;
-          ctx.beginPath(); ctx.moveTo(w*f, h*0.08); ctx.lineTo(w*f, h*0.92); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(w*0.08, h*f); ctx.lineTo(w*0.92, h*f); ctx.stroke();
-        });
-      } else {
-        const m = ladoMetros();
-        [0.06, 0.28, 0.50, 0.72, 0.94].forEach((rx, idx) => {
-          ctx.strokeStyle = (idx === 0 || idx === 4) ? '#0D47A1' : '#1976D2';
-          ctx.lineWidth = (idx === 0 || idx === 4) ? 3 : 1.8;
-          ctx.beginPath(); ctx.moveTo(w*rx, h*0.08); ctx.lineTo(w*rx, h*0.92); ctx.stroke();
-          ctx.fillStyle = '#0D47A1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(Math.round((m/4)*idx) + 'm', w*rx, h*0.98);
-        });
-        const noms = ['Cabecero', 'Relinga 1', 'Relinga 2', 'Pie / Fondo'];
-        [0.08, 0.37, 0.66, 0.92].forEach((ry, idx) => {
-          ctx.strokeStyle = (idx === 0 || idx === 3) ? '#0D47A1' : '#1976D2';
-          ctx.lineWidth = (idx === 0 || idx === 3) ? 3 : 1.8;
-          ctx.beginPath(); ctx.moveTo(w*0.06, h*ry); ctx.lineTo(w*0.94, h*ry); ctx.stroke();
-          ctx.fillStyle = '#0D47A1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(noms[idx], w*0.5, h*ry - 4);
-        });
-      }
+    c.strokeStyle = '#4B5563'; c.lineWidth = 0.7;
+    for (let i = 1; i < totalCols; i++) {
+      if (i % 5 === 0) continue;
+      const x = w * (i / totalCols);
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
+    }
+    for (let r = 1; r < 18; r++) {
+      if (r === 4 || r === 14) continue;
+      const y = h * (r / 18);
+      c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
     }
 
-    const visibles = es30()
-      ? state.hallazgos
-      : state.hallazgos.filter(x => x.cara === state.caraActual && x.jaula === state.jaulaActual);
-    visibles.forEach(item => {
+    c.strokeStyle = '#111827'; c.lineWidth = 2;
+    for (let s = 0; s <= mod.secs; s++) {
+      const x = w * (s / mod.secs);
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
+    }
+    [0, yTop, yBot, h].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); });
+
+    const bw = Math.max(4, Math.min(6, w * 0.014));
+    c.fillStyle = '#FACC15'; c.fillRect(w * 0.5 - bw / 2, 0, bw, h);
+    c.strokeStyle = '#854D0E'; c.lineWidth = 1; c.strokeRect(w * 0.5 - bw / 2, 0, bw, h);
+
+    dibujarMarcadoresCanvas(c, w, h, state.hallazgos.filter(x => x.modulo === mod.codigo));
+  }
+
+  function renderOtrosPlanos() {
+    const tabsEl = document.getElementById('tabsCaras');
+    tabsEl.innerHTML = CARAS.map(c => {
+      const cnt = state.hallazgos.filter(h => h.cara === c.id && h.jaula === state.jaulaActual).length;
+      return `<button class="tab ${state.caraActual === c.id ? 'active' : ''}" onclick="state.caraActual='${c.id}'; renderOtrosPlanos();">${cnt > 0 ? `${c.corta} (${cnt})` : c.corta}</button>`;
+    }).join('');
+
+    const cv = document.getElementById('planoCanvasOtros');
+    const w = cv.parentElement.clientWidth - 24 || 300;
+    const h = state.caraActual === 'fondo' ? Math.round(w * 0.8) : Math.round(w * 0.68);
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+
+    c.strokeStyle = '#E3ECF5'; c.lineWidth = 1;
+    for (let i = 1; i < 16; i++) { const x = w * (i / 16); c.beginPath(); c.moveTo(x, h*0.08); c.lineTo(x, h*0.92); c.stroke(); }
+    for (let j = 1; j < 12; j++) { const y = h * (j / 12); c.beginPath(); c.moveTo(w*0.06, y); c.lineTo(w*0.94, y); c.stroke(); }
+
+    if (state.caraActual === 'fondo') {
+      c.strokeStyle = '#0D47A1'; c.lineWidth = 3; c.strokeRect(w*0.08, h*0.08, w*0.84, h*0.84);
+      [0.29, 0.5, 0.71].forEach(f => {
+        c.lineWidth = f === 0.5 ? 3 : 1.8;
+        c.beginPath(); c.moveTo(w*f, h*0.08); c.lineTo(w*f, h*0.92); c.stroke();
+        c.beginPath(); c.moveTo(w*0.08, h*f); c.lineTo(w*0.92, h*f); c.stroke();
+      });
+    } else {
+      const m = ladoMetros();
+      [0.06, 0.28, 0.50, 0.72, 0.94].forEach((rx, idx) => {
+        c.strokeStyle = (idx === 0 || idx === 4) ? '#0D47A1' : '#1976D2';
+        c.lineWidth = (idx === 0 || idx === 4) ? 3 : 1.8;
+        c.beginPath(); c.moveTo(w*rx, h*0.08); c.lineTo(w*rx, h*0.92); c.stroke();
+        c.fillStyle = '#0D47A1'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
+        c.fillText(Math.round((m/4)*idx) + 'm', w*rx, h*0.98);
+      });
+      ['Cabecero', 'Relinga 1', 'Relinga 2', 'Pie / Fondo'].forEach((nom, idx) => {
+        const ry = [0.08, 0.37, 0.66, 0.92][idx];
+        c.strokeStyle = (idx === 0 || idx === 3) ? '#0D47A1' : '#1976D2';
+        c.lineWidth = (idx === 0 || idx === 3) ? 3 : 1.8;
+        c.beginPath(); c.moveTo(w*0.06, h*ry); c.lineTo(w*0.94, h*ry); c.stroke();
+        c.fillStyle = '#0D47A1'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
+        c.fillText(nom, w*0.5, h*ry - 4);
+      });
+    }
+
+    dibujarMarcadoresCanvas(c, w, h, state.hallazgos.filter(x => x.cara === state.caraActual && x.jaula === state.jaulaActual));
+    cv.onclick = e => {
+      const r = cv.getBoundingClientRect();
+      const nx = Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / r.width));
+      const ny = Math.max(0.01, Math.min(0.99, (e.clientY - r.top) / r.height));
+      const modCod = parseInt(state.jaulaActual, 10) >= 201 ? 200 : 100;
+      abrirModal(modCod, nx, ny);
+    };
+  }
+
+  function dibujarMarcadoresCanvas(c, w, h, lista) {
+    lista.forEach(item => {
       const cx = item.x * w, cy = item.y * h;
-      ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2);
-      ctx.fillStyle = item.tipo === 'rotura' ? '#b91c1c' : '#c2410c'; ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(String(item.numero), cx, cy + 0.5);
-      if (item.foto) { ctx.beginPath(); ctx.arc(cx + 9, cy - 9, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#0D47A1'; ctx.fill(); }
+      c.beginPath(); c.arc(cx, cy, 13, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
+      c.beginPath(); c.arc(cx, cy, 11, 0, Math.PI * 2);
+      c.fillStyle = item.tipo === 'rotura' ? '#b91c1c' : '#c2410c'; c.fill();
+      c.fillStyle = '#fff'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(String(item.numero), cx, cy + 0.5);
+      if (item.foto) { c.beginPath(); c.arc(cx + 9, cy - 9, 4.5, 0, Math.PI * 2); c.fillStyle = '#0D47A1'; c.fill(); }
     });
   }
 
-  window.addEventListener('resize', () => { if (!document.getElementById('pantallaPlano').classList.contains('hidden')) dibujarPlano(); });
-
-  canvas.addEventListener('click', e => {
-    const rect = canvas.getBoundingClientRect();
-    const nx = Math.max(0.01, Math.min(0.99, (e.clientX - rect.left) / rect.width));
-    const ny = Math.max(0.01, Math.min(0.99, (e.clientY - rect.top) / rect.height));
-    abrirModal(nx, ny);
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('pantallaPlano').classList.contains('hidden')) renderUI();
   });
 
-  function detectarRelinga(nx, ny) {
+  function detectarUbicacion(modCodigo, nx, ny) {
     if (es30()) {
-      const secs = numSecciones();
-      const idx = Math.min(secs - 1, Math.floor(nx * secs));
-      const jImpar = state.impares[idx];
-      const jPar = state.pares[idx];
+      const mod = state.modulos.find(m => m.codigo === modCodigo);
+      const idx = Math.min(mod.secs - 1, Math.floor(nx * mod.secs));
+      const jImp = mod.impares[idx], jPar = mod.pares[idx];
       const fila = Math.min(17.99, ny * 18);
-
-      let jaulaTxt = '';
-      let zona = '';
+      let jTxt = '', zona = '';
       if (fila < 4) {
-        jaulaTxt = jImpar !== undefined ? `Jaula ${jImpar}` : 'Sector Sup.';
+        jTxt = jImp !== undefined ? `Jaula ${jImp}` : 'Sector Sup.';
         zona = `Pared Lateral Sup. (Fila ${Math.floor(fila) + 1})`;
       } else if (fila < 14) {
-        const fFondo = Math.floor(fila - 4) + 1;
-        if (fila < 9) jaulaTxt = jImpar !== undefined ? `Jaula ${jImpar}` : `Jaula ${jPar}`;
-        else jaulaTxt = jPar !== undefined ? `Jaula ${jPar}` : `Jaula ${jImpar}`;
-        zona = `Fondo Lobero (Fila ${fFondo})`;
+        jTxt = `Jaula ${fila < 9 ? (jImp ?? jPar) : (jPar ?? jImp)}`;
+        zona = `Fondo Lobero (Fila ${Math.floor(fila - 4) + 1})`;
       } else {
-        jaulaTxt = jPar !== undefined ? `Jaula ${jPar}` : `Sector Inf. (Jaula ${jImpar})`;
+        jTxt = jPar !== undefined ? `Jaula ${jPar}` : `Sector Inf. (Jaula ${jImp})`;
         zona = `Pared Lateral Inf. (Fila ${Math.floor(fila - 14) + 1})`;
       }
       if (Math.abs(fila - 4) <= 0.35) zona = 'Relinga Unión Pared Sup. / Fondo';
       else if (Math.abs(fila - 14) <= 0.35) zona = 'Relinga Unión Fondo / Pared Inf.';
       if (Math.abs(nx - 0.5) <= 0.02) zona += ' • Línea Central Amarilla';
-      return `${jaulaTxt} • ${zona}`;
+      return `Módulo ${modCodigo} • ${jTxt} • ${zona}`;
     }
-
     const m = ladoMetros();
     const mx = Math.round(Math.max(0, Math.min(1, (nx - 0.06) / 0.88)) * m);
     if (state.caraActual === 'fondo') {
       const my = Math.round(Math.max(0, Math.min(1, (ny - 0.08) / 0.84)) * m);
-      return `Jaula ${state.jaulaActual} • Fondo (${mx} m, ${my} m)`;
+      return `Módulo ${modCodigo} • Jaula ${state.jaulaActual} • Fondo (${mx} m, ${my} m)`;
     }
-    const niv = Math.abs(ny - 0.08) <= 0.08 ? 'Relinga Superior (Cabecero)'
-      : Math.abs(ny - 0.37) <= 0.08 ? 'Relinga Intermedia 1'
-      : Math.abs(ny - 0.66) <= 0.08 ? 'Relinga Intermedia 2'
-      : Math.abs(ny - 0.92) <= 0.08 ? 'Relinga Inferior (Pie)'
-      : ny < 0.37 ? 'Paño Superior' : ny < 0.66 ? 'Paño Medio' : 'Paño Inferior';
-    return `Jaula ${state.jaulaActual} • ${niv} (a ${mx} m)`;
+    const niv = Math.abs(ny - 0.08) <= 0.08 ? 'Cabecero'
+      : Math.abs(ny - 0.37) <= 0.08 ? 'Relinga 1'
+      : Math.abs(ny - 0.66) <= 0.08 ? 'Relinga 2'
+      : Math.abs(ny - 0.92) <= 0.08 ? 'Pie'
+      : ny < 0.37 ? 'Paño Sup.' : ny < 0.66 ? 'Paño Medio' : 'Paño Inf.';
+    return `Módulo ${modCodigo} • Jaula ${state.jaulaActual} • ${niv} (${mx} m)`;
   }
 
-  function abrirModal(nx, ny) {
-    draft = { x: nx, y: ny, relinga: detectarRelinga(nx, ny), tipo: 'rotura', subtipo: 'Tacho', foto: null };
+  function abrirModal(modCodigo, nx, ny) {
+    draft = { modulo: modCodigo, x: nx, y: ny, relinga: detectarUbicacion(modCodigo, nx, ny), tipo: 'rotura', subtipo: 'Tacho', foto: null };
     document.getElementById('modalTitulo').textContent = `Nuevo Hallazgo #${state.hallazgos.length + 1}`;
     document.getElementById('modalUbicacion').textContent = draft.relinga;
     document.getElementById('obsInput').value = '';
@@ -511,7 +666,7 @@
   function guardarHallazgo() {
     state.hallazgos.push({
       numero: state.hallazgos.length + 1,
-      cara: state.caraActual, jaula: state.jaulaActual,
+      modulo: draft.modulo, cara: state.caraActual, jaula: state.jaulaActual,
       x: draft.x, y: draft.y, relinga: draft.relinga,
       tipo: draft.tipo, subtipo: draft.tipo === 'rotura' ? 'Rotura' : draft.subtipo,
       obs: document.getElementById('obsInput').value.trim(), foto: draft.foto
@@ -534,15 +689,14 @@
       return;
     }
     el.innerHTML = state.hallazgos.map((h, i) => {
-      const caraTxt = es30() ? '' : ` • ${CARAS.find(c=>c.id===h.cara).corta}`;
       const col = h.tipo === 'rotura' ? '#b91c1c' : '#c2410c';
       return `<div class="item-card">
         <div class="num-circle" style="background:${col};">${h.numero}</div>
         <div style="flex:1; min-width:0;">
-          <div style="font-weight:700; font-size:15px;">${h.subtipo}${caraTxt}</div>
+          <div style="font-weight:700; font-size:15px;">${h.subtipo}</div>
           <div style="font-size:13px; color:#475569;">${h.relinga}</div>
           ${h.obs ? `<div style="font-size:13px; margin-top:2px;">Obs: ${h.obs}</div>` : ''}
-          ${h.foto ? `<div style="font-size:12px; color:#0D47A1; font-weight:700; margin-top:2px;">📷 Foto adjunta para PDF</div>` : ''}
+          ${h.foto ? `<div style="font-size:12px; color:#0369a1; font-weight:700; margin-top:2px;">📷 Foto adjunta para PDF</div>` : ''}
         </div>
         ${h.foto ? `<img src="${h.foto}" class="thumb" />` : ''}
         <button class="btn-del" onclick="eliminarHallazgo(${i})">🗑️</button>
@@ -558,85 +712,90 @@
     const p2 = n => String(n).padStart(2, '0');
     const fecha = `${p2(ahora.getDate())}/${p2(ahora.getMonth()+1)}/${ahora.getFullYear()} ${p2(ahora.getHours())}:${p2(ahora.getMinutes())}`;
 
-    doc.setFillColor(13, 71, 161);
+    doc.setFillColor(14, 116, 144);
     doc.roundedRect(12, 12, 186, 26, 2, 2, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(14); doc.setFont(undefined, 'bold');
+    doc.setTextColor(255,255,255); doc.setFontSize(14); doc.setFont(undefined,'bold');
     doc.text('INFORME DE INSPECCION - RED LOBERA', 17, 20);
-    doc.setFontSize(10); doc.setFont(undefined, 'normal');
+    doc.setFontSize(10); doc.setFont(undefined,'normal');
     doc.text(`Centro: ${state.centro}`, 17, 27);
-    doc.text(`Jaulas: ${state.cantJaulas} (${state.inicioJaula} al ${state.inicioJaula + state.cantJaulas - 1})`, 88, 27);
+    doc.text(`Modulos: ${state.cantModulos} (${state.modulos.map(m=>m.codigo).join(' y ')})`, 90, 27);
     doc.text(`Dimension: ${state.dimension} m`, 152, 27);
     doc.setFontSize(9);
     doc.text(`Fecha: ${fecha}   |   Total hallazgos: ${state.hallazgos.length}`, 17, 34);
 
-    doc.setTextColor(20, 20, 20); doc.setFontSize(12); doc.setFont(undefined, 'bold');
-    doc.text('1. Plano de Red Lobera y Relingas', 12, 46);
+    doc.setTextColor(20,20,20); doc.setFontSize(12); doc.setFont(undefined,'bold');
+    doc.text('1. Planos de Red Lobera y Relingas', 12, 46);
 
     const linksPendientes = [];
-    let y = 50;
+    let y = 51;
 
     if (es30()) {
-      const secs = numSecciones(), totalCols = secs * 5;
-      const lx = 12, lw = 24, gx = 36, gw = 162, gh = 86;
-      const boxH = 6, gridY = y + boxH + 1.5;
-      const hPared = gh * (4/18), hFondo = gh * (10/18);
+      state.modulos.forEach(mod => {
+        if (y + 104 > 282) { doc.addPage(); y = 16; }
+        const curPage = doc.internal.getCurrentPageInfo().pageNumber;
 
-      // Cajas de jaulas impares arriba y pares abajo
-      const secW = gw / secs;
-      for (let i = 0; i < secs; i++) {
-        const bx = gx + i * secW;
-        // Arriba (impares)
-        doc.setFillColor(240, 249, 255); doc.setDrawColor(14, 111, 110); doc.setLineWidth(0.3);
-        doc.rect(bx + 0.5, y, secW - 1, boxH, 'FD');
-        doc.setTextColor(15, 23, 42); doc.setFontSize(7.5); doc.setFont(undefined, 'bold');
-        doc.text(state.impares[i] !== undefined ? String(state.impares[i]) : '-', bx + secW/2, y + 4.2, { align: 'center' });
-        // Abajo (pares)
-        const byBot = gridY + gh + 1.5;
-        doc.setFillColor(240, 249, 255); doc.setDrawColor(14, 111, 110);
-        doc.rect(bx + 0.5, byBot, secW - 1, boxH, 'FD');
-        doc.text(state.pares[i] !== undefined ? String(state.pares[i]) : '-', bx + secW/2, byBot + 4.2, { align: 'center' });
-      }
+        doc.setTextColor(14, 116, 144); doc.setFontSize(10); doc.setFont(undefined, 'bold');
+        doc.text(`Modulo ${mod.codigo} (Jaulas ${mod.inicio} al ${mod.codigo + mod.cantidad})`, 12, y);
+        y += 3;
 
-      // Etiquetas izquierda
-      doc.setFillColor(14, 111, 110);
-      doc.roundedRect(lx+1, gridY + hPared/2 - 5, lw-3, 10, 1.5, 1.5, 'F');
-      doc.roundedRect(lx+1, gridY + hPared + hFondo + hPared/2 - 5, lw-3, 10, 1.5, 1.5, 'F');
-      doc.setTextColor(255,255,255); doc.setFontSize(6.5); doc.setFont(undefined,'bold');
-      doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared/2 - 1, { align: 'center' });
-      doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared + hFondo + hPared/2 - 1, { align: 'center' });
+        const secs = mod.secs, totalCols = secs * 5;
+        const lx = 12, lw = 24, gx = 36, gw = 162, gh = 78;
+        const boxH = 5.5, gridY = y + boxH + 1.2;
+        const hPared = gh * (4/18), hFondo = gh * (10/18);
+        const secW = gw / secs;
 
-      doc.setDrawColor(201, 154, 24); doc.setFillColor(255,255,255);
-      doc.roundedRect(lx+1, gridY + hPared + hFondo/2 - 5, lw-3, 10, 1.5, 1.5, 'FD');
-      doc.setTextColor(140, 100, 0);
-      doc.text('FONDO\nLOBERO', lx + lw/2 - 0.5, gridY + hPared + hFondo/2 - 1, { align: 'center' });
+        for (let i = 0; i < secs; i++) {
+          const bx = gx + i * secW;
+          doc.setFillColor(240, 249, 255); doc.setDrawColor(14, 111, 110); doc.setLineWidth(0.3);
+          doc.rect(bx + 0.5, y, secW - 1, boxH, 'FD');
+          doc.setTextColor(15, 23, 42); doc.setFontSize(7); doc.setFont(undefined, 'bold');
+          doc.text(mod.impares[i] !== undefined ? String(mod.impares[i]) : '-', bx + secW/2, y + 3.9, { align: 'center' });
 
-      // Cuadrícula dinámica
-      doc.setFillColor(221, 243, 236); doc.rect(gx, gridY, gw, hPared, 'F');
-      doc.setFillColor(253, 232, 166); doc.rect(gx, gridY + hPared, gw, hFondo, 'F');
-      doc.setFillColor(221, 243, 236); doc.rect(gx, gridY + hPared + hFondo, gw, hPared, 'F');
+          const byBot = gridY + gh + 1.2;
+          doc.setFillColor(240, 249, 255); doc.setDrawColor(14, 111, 110);
+          doc.rect(bx + 0.5, byBot, secW - 1, boxH, 'FD');
+          doc.text(mod.pares[i] !== undefined ? String(mod.pares[i]) : '-', bx + secW/2, byBot + 3.9, { align: 'center' });
+        }
 
-      doc.setDrawColor(75, 85, 99); doc.setLineWidth(0.2);
-      for (let c = 1; c < totalCols; c++) { if (c % 5 !== 0) doc.line(gx + gw*(c/totalCols), gridY, gx + gw*(c/totalCols), gridY + gh); }
-      for (let r = 1; r < 18; r++) { if (r !== 4 && r !== 14) doc.line(gx, gridY + gh*(r/18), gx + gw, gridY + gh*(r/18)); }
+        doc.setFillColor(14, 111, 110);
+        doc.roundedRect(lx+1, gridY + hPared/2 - 4.5, lw-3, 9, 1.5, 1.5, 'F');
+        doc.roundedRect(lx+1, gridY + hPared + hFondo + hPared/2 - 4.5, lw-3, 9, 1.5, 1.5, 'F');
+        doc.setTextColor(255,255,255); doc.setFontSize(6); doc.setFont(undefined,'bold');
+        doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared/2 - 0.8, { align: 'center' });
+        doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, gridY + hPared + hFondo + hPared/2 - 0.8, { align: 'center' });
 
-      doc.setDrawColor(17, 24, 39); doc.setLineWidth(0.55);
-      for (let s = 0; s <= secs; s++) doc.line(gx + gw*(s/secs), gridY, gx + gw*(s/secs), gridY + gh);
-      [0, hPared, hPared + hFondo, gh].forEach(dy => doc.line(gx, gridY + dy, gx + gw, gridY + dy));
+        doc.setDrawColor(201, 154, 24); doc.setFillColor(255,255,255);
+        doc.roundedRect(lx+1, gridY + hPared + hFondo/2 - 4.5, lw-3, 9, 1.5, 1.5, 'FD');
+        doc.setTextColor(140, 100, 0);
+        doc.text('FONDO\nLOBERO', lx + lw/2 - 0.5, gridY + hPared + hFondo/2 - 0.8, { align: 'center' });
 
-      doc.setFillColor(250, 204, 21); doc.setDrawColor(133, 77, 14); doc.setLineWidth(0.3);
-      doc.rect(gx + gw*0.5 - 0.9, gridY, 1.8, gh, 'FD');
+        doc.setFillColor(221, 243, 236); doc.rect(gx, gridY, gw, hPared, 'F');
+        doc.setFillColor(253, 232, 166); doc.rect(gx, gridY + hPared, gw, hFondo, 'F');
+        doc.setFillColor(221, 243, 236); doc.rect(gx, gridY + hPared + hFondo, gw, hPared, 'F');
 
-      state.hallazgos.forEach(item => {
-        const mx = gx + item.x * gw, my = gridY + item.y * gh;
-        doc.setFillColor(item.tipo === 'rotura' ? 185 : 194, item.tipo === 'rotura' ? 28 : 65, item.tipo === 'rotura' ? 28 : 12);
-        doc.setDrawColor(255,255,255); doc.setLineWidth(0.4);
-        doc.circle(mx, my, 2.7, 'FD');
-        doc.setTextColor(255,255,255); doc.setFontSize(7); doc.setFont(undefined,'bold');
-        doc.text(String(item.numero), mx, my + 0.9, { align: 'center' });
-        if (item.foto) linksPendientes.push({ page: 1, x: mx - 3, y: my - 3, w: 6, h: 6, num: item.numero });
+        doc.setDrawColor(75, 85, 99); doc.setLineWidth(0.2);
+        for (let c = 1; c < totalCols; c++) { if (c % 5 !== 0) doc.line(gx + gw*(c/totalCols), gridY, gx + gw*(c/totalCols), gridY + gh); }
+        for (let r = 1; r < 18; r++) { if (r !== 4 && r !== 14) doc.line(gx, gridY + gh*(r/18), gx + gw, gridY + gh*(r/18)); }
+
+        doc.setDrawColor(17, 24, 39); doc.setLineWidth(0.55);
+        for (let s = 0; s <= secs; s++) doc.line(gx + gw*(s/secs), gridY, gx + gw*(s/secs), gridY + gh);
+        [0, hPared, hPared + hFondo, gh].forEach(dy => doc.line(gx, gridY + dy, gx + gw, gridY + dy));
+
+        doc.setFillColor(250, 204, 21); doc.setDrawColor(133, 77, 14); doc.setLineWidth(0.3);
+        doc.rect(gx + gw*0.5 - 0.9, gridY, 1.8, gh, 'FD');
+
+        state.hallazgos.filter(h => h.modulo === mod.codigo).forEach(item => {
+          const mx = gx + item.x * gw, my = gridY + item.y * gh;
+          doc.setFillColor(item.tipo === 'rotura' ? 185 : 194, item.tipo === 'rotura' ? 28 : 65, item.tipo === 'rotura' ? 28 : 12);
+          doc.setDrawColor(255,255,255); doc.setLineWidth(0.4);
+          doc.circle(mx, my, 2.6, 'FD');
+          doc.setTextColor(255,255,255); doc.setFontSize(6.8); doc.setFont(undefined,'bold');
+          doc.text(String(item.numero), mx, my + 0.8, { align: 'center' });
+          if (item.foto) linksPendientes.push({ page: curPage, x: mx - 3, y: my - 3, w: 6, h: 6, num: item.numero });
+        });
+
+        y = gridY + gh + boxH + 7;
       });
-      y = gridY + gh + boxH + 6;
     } else {
       const cw = 59, ch = 40;
       CARAS.forEach((c, idx) => {
@@ -657,31 +816,31 @@
       y += 96;
     }
 
+    if (y + 20 > 282) { doc.addPage(); y = 16; }
     doc.setFontSize(8); doc.setTextColor(80, 80, 80); doc.setFont(undefined, 'normal');
     doc.text('Simbologia: Rojo = Rotura  |  Naranjo = Resto naufrago  |  Clic en "Ver Foto" o en el numero del plano para ir a la foto.', 12, y);
     y += 8;
 
-    doc.setTextColor(20, 20, 20); doc.setFontSize(12); doc.setFont(undefined, 'bold');
+    doc.setTextColor(20,20,20); doc.setFontSize(12); doc.setFont(undefined,'bold');
     doc.text('2. Detalle de Hallazgos', 12, y); y += 4;
 
     const textLinks = [];
     if (state.hallazgos.length === 0) {
-      doc.setFontSize(10); doc.setFont(undefined, 'normal');
+      doc.setFontSize(10); doc.setFont(undefined,'normal');
       doc.text('Sin roturas ni restos naufragos registrados.', 12, y + 6);
     } else {
-      const cols = [12, 23, 88, 120, 170, 198];
+      const cols = [12, 23, 92, 122, 170, 198];
       const drawHeader = py => {
-        doc.setFillColor(227, 242, 253); doc.setDrawColor(160,160,160); doc.setLineWidth(0.2);
+        doc.setFillColor(224, 242, 254); doc.setDrawColor(160,160,160); doc.setLineWidth(0.2);
         doc.rect(12, py, 186, 7, 'FD');
         doc.setTextColor(20,20,20); doc.setFontSize(8.5); doc.setFont(undefined,'bold');
-        ['N°', 'Jaula / Ubicacion', 'Tipo', 'Observacion', 'Foto'].forEach((t, i) => doc.text(t, cols[i]+2, py+4.8));
+        ['N°', 'Modulo / Jaula / Ubicacion', 'Tipo', 'Observacion', 'Foto'].forEach((t, i) => doc.text(t, cols[i]+2, py+4.8));
       };
       drawHeader(y); y += 7;
 
       state.hallazgos.forEach(h => {
-        const ubic = es30() ? h.relinga : `${CARAS.find(c=>c.id===h.cara).corta} - ${h.relinga}`;
-        const lUbic = doc.splitTextToSize(ubic, 61);
-        const lObs = doc.splitTextToSize(h.obs || '-', 46);
+        const lUbic = doc.splitTextToSize(h.relinga, 65);
+        const lObs = doc.splitTextToSize(h.obs || '-', 45);
         const rowH = Math.max(7, Math.max(lUbic.length, lObs.length) * 4 + 3);
         if (y + rowH > 282) { doc.addPage(); y = 15; drawHeader(y); y += 7; }
 
@@ -715,7 +874,7 @@
         doc.setDrawColor(180,180,180); doc.roundedRect(12, fy, 186, 90, 2, 2);
         doc.setTextColor(20,20,20); doc.setFontSize(11); doc.setFont(undefined,'bold');
         doc.text(`Foto #${h.numero} - ${h.subtipo}`, 16, fy + 7);
-        doc.setTextColor(21, 101, 192); doc.setFontSize(9); doc.setFont(undefined,'normal');
+        doc.setTextColor(2, 132, 199); doc.setFontSize(9); doc.setFont(undefined,'normal');
         doc.textWithLink('Volver al resumen', 165, fy + 7, { pageNumber: 1 });
         doc.setTextColor(90,90,90); doc.setFontSize(8.5);
         doc.text(`Ubicacion: ${h.relinga}${h.obs ? ' | Obs: ' + h.obs : ''}`, 16, fy + 13);
@@ -729,9 +888,9 @@
       if (fotoPages[tl.num]) {
         doc.setPage(tl.page);
         const txt = `Ver Foto #${tl.num}`;
-        doc.setTextColor(21, 101, 192); doc.setFontSize(8); doc.setFont(undefined,'bold');
+        doc.setTextColor(2, 132, 199); doc.setFontSize(8); doc.setFont(undefined,'bold');
         doc.textWithLink(txt, tl.x, tl.y, { pageNumber: fotoPages[tl.num] });
-        doc.setDrawColor(21, 101, 192); doc.setLineWidth(0.25);
+        doc.setDrawColor(2, 132, 199); doc.setLineWidth(0.25);
         doc.line(tl.x, tl.y + 0.7, tl.x + doc.getTextWidth(txt), tl.y + 0.7);
       }
     });
@@ -743,6 +902,8 @@
     } catch (_) {}
     doc.save(nombre);
   }
+
+  onCambioCantModulos();
 </script>
 </body>
 </html>
