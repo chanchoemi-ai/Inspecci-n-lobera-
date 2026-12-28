@@ -50,10 +50,6 @@
       width: 100%; padding: 12px 14px; font-size: 16.5px; border: 1.5px solid #cbd5e1;
       border-radius: 11px; background: rgba(255,255,255,0.95); color: #0f172a;
     }
-    .preview-jaulas {
-      margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13px;
-      background: rgba(241,245,249,0.9); border: 1px solid #cbd5e1; color: #334155;
-    }
     .btn {
       width: 100%; padding: 15px; font-size: 17px; font-weight: 700; border: none; border-radius: 13px;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -74,7 +70,6 @@
       border-radius: 14px; padding: 10px; margin-bottom: 16px;
       box-shadow: 0 4px 16px rgba(15,23,42,0.06);
     }
-    .modulo-card.destacado { border-color: #0284c7; box-shadow: 0 6px 20px rgba(2,132,199,0.16); }
     .modulo-hdr {
       display: flex; align-items: center; justify-content: space-between;
       padding: 4px 4px 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px;
@@ -146,21 +141,13 @@
           <option value="2" selected>2</option>
         </select>
 
-        <label for="moduloSelect">Módulo</label>
-        <select id="moduloSelect" onchange="actualizarPreviewJaulas()">
-          <option value="100">100</option>
-          <option value="200">200</option>
-        </select>
-
         <label id="lblJaulas100" for="cantJaulas100">Números de Jaulas - Módulo 100</label>
-        <input type="number" id="cantJaulas100" min="1" max="30" placeholder="Ej: 10" oninput="actualizarPreviewJaulas()" />
+        <input type="number" id="cantJaulas100" min="1" max="30" placeholder="Ej: 10" />
 
         <div id="wrapJaulas200">
           <label for="cantJaulas200">Números de Jaulas - Módulo 200</label>
-          <input type="number" id="cantJaulas200" min="1" max="30" placeholder="Ej: 10" oninput="actualizarPreviewJaulas()" />
+          <input type="number" id="cantJaulas200" min="1" max="30" placeholder="Ej: 10" />
         </div>
-
-        <div id="previewJaulas" class="preview-jaulas">Ingresa la cantidad de jaulas por módulo.</div>
 
         <label for="dimension">Dimensión de la Jaula</label>
         <select id="dimension">
@@ -268,7 +255,7 @@
 
 <script>
   let state = {
-    centro: '', cantModulos: 2, moduloInicioSel: 100, cant100: 0, cant200: 0,
+    centro: '', cantModulos: 2, cant100: 0, cant200: 0,
     modulos: [], dimension: '30x30', caraActual: 'cara1', jaulaActual: '101', hallazgos: []
   };
   let draft = { modulo: 100, x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
@@ -286,24 +273,16 @@
 
   function onCambioCantModulos() {
     const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
-    const modSel = document.getElementById('moduloSelect');
-    const op200 = modSel.querySelector('option[value="200"]');
     const wrap200 = document.getElementById('wrapJaulas200');
     const lbl100 = document.getElementById('lblJaulas100');
 
     if (cantMod === 1) {
-      op200.disabled = true;
-      op200.hidden = true;
-      modSel.value = '100';
       wrap200.classList.add('hidden');
       lbl100.textContent = 'Números de Jaulas';
     } else {
-      op200.disabled = false;
-      op200.hidden = false;
       wrap200.classList.remove('hidden');
       lbl100.textContent = 'Números de Jaulas - Módulo 100';
     }
-    actualizarPreviewJaulas();
   }
 
   function crearModuloObj(codigo, cantidad) {
@@ -322,41 +301,14 @@
     };
   }
 
-  function construirListaModulos(cantMod, modSel, c100, c200) {
+  function construirListaModulos(cantMod, c100, c200) {
     if (cantMod === 1) return [crearModuloObj(100, c100)];
-    const m100 = crearModuloObj(100, c100);
-    const m200 = crearModuloObj(200, c200);
-    return modSel === 200 ? [m200, m100] : [m100, m200];
-  }
-
-  function actualizarPreviewJaulas() {
-    const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
-    const c100 = parseInt(document.getElementById('cantJaulas100').value, 10);
-    const c200 = parseInt(document.getElementById('cantJaulas200').value, 10);
-    const box = document.getElementById('previewJaulas');
-
-    let html = '';
-    if (c100 && c100 >= 1) {
-      const n1 = Math.min(30, c100);
-      html += `<div><b>Módulo 100:</b> ${n1} jaulas (101 al ${100 + n1})</div>`;
-    } else {
-      html += `<div><b>Módulo 100:</b> ingresa cantidad de jaulas</div>`;
-    }
-    if (cantMod === 2) {
-      if (c200 && c200 >= 1) {
-        const n2 = Math.min(30, c200);
-        html += `<div><b>Módulo 200:</b> ${n2} jaulas (201 al ${200 + n2})</div>`;
-      } else {
-        html += `<div><b>Módulo 200:</b> ingresa cantidad de jaulas</div>`;
-      }
-    }
-    box.innerHTML = html;
+    return [crearModuloObj(100, c100), crearModuloObj(200, c200)];
   }
 
   function irAlPlano() {
     const c = document.getElementById('centro').value.trim();
     const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
-    const modSel = parseInt(document.getElementById('moduloSelect').value, 10);
     const c100Raw = parseInt(document.getElementById('cantJaulas100').value, 10);
     const c200Raw = parseInt(document.getElementById('cantJaulas200').value, 10);
     const d = document.getElementById('dimension').value;
@@ -367,14 +319,14 @@
 
     const c100 = Math.min(30, c100Raw);
     const c200 = cantMod === 2 ? Math.min(30, c200Raw) : 0;
-    const mods = construirListaModulos(cantMod, modSel, c100, c200);
+    const mods = construirListaModulos(cantMod, c100, c200);
 
     if ((state.dimension !== d || state.cantModulos !== cantMod || state.cant100 !== c100 || state.cant200 !== c200) && state.hallazgos.length > 0) {
       if (!confirm('Al cambiar módulos, jaulas o dimensión se limpiarán los puntos actuales. ¿Continuar?')) return;
       state.hallazgos = [];
     }
 
-    state.centro = c; state.cantModulos = cantMod; state.moduloInicioSel = modSel;
+    state.centro = c; state.cantModulos = cantMod;
     state.cant100 = c100; state.cant200 = c200; state.modulos = mods; state.dimension = d;
     state.caraActual = 'cara1'; state.jaulaActual = String(mods[0].inicio);
 
@@ -412,13 +364,12 @@
 
       cont30.innerHTML = state.modulos.map(m => {
         const cantPts = state.hallazgos.filter(h => h.modulo === m.codigo).length;
-        const dest = (state.cantModulos === 2 && m.codigo === state.moduloInicioSel) ? 'destacado' : '';
         let topBoxes = '', botBoxes = '';
         for (let i = 0; i < m.secs; i++) {
           topBoxes += m.impares[i] !== undefined ? `<div class="jaula-box">${m.impares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
           botBoxes += m.pares[i] !== undefined ? `<div class="jaula-box">${m.pares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
         }
-        return `<div class="modulo-card ${dest}">
+        return `<div class="modulo-card">
           <div class="modulo-hdr">
             <span class="modulo-badge">MÓDULO ${m.codigo}</span>
             <span class="modulo-sub">Jaulas ${m.inicio} al ${m.codigo + m.cantidad}${cantPts > 0 ? ` • ${cantPts} obs.` : ''}</span>
