@@ -27,7 +27,6 @@
       background-attachment: fixed;
     }
 
-    /* Portada corporativa Salmones Aysén con degradado descendente (Pantalla Principal) */
     .hero-aysen {
       position: relative; width: 100%; height: 210px; overflow: hidden;
       background: linear-gradient(145deg, #071930 0%, #0B2545 50%, #1D5B79 100%);
@@ -68,7 +67,6 @@
     }
     .offline-pill.ok { background: rgba(22,163,74,0.32); border-color: rgba(134,239,172,0.65); color: #DCFCE7; }
 
-    /* Encabezado Crystal Glass corporativo para páginas internas */
     header {
       position: sticky; top: 0; z-index: 30;
       background: linear-gradient(135deg, rgba(11,37,69,0.86), rgba(29,91,121,0.78));
@@ -119,7 +117,6 @@
       outline: none; border-color: var(--fjord); box-shadow: 0 0 0 3px rgba(29,91,121,0.15);
     }
 
-    /* Botones Crystal Glass con paleta Salmones Aysén */
     .btn, .tab, .tipo-btn, .chip {
       position: relative; overflow: hidden;
       backdrop-filter: blur(14px) saturate(180%);
@@ -259,6 +256,7 @@
       box-shadow: 0 5px 14px rgba(217,119,6,0.28), inset 0 1px 1px rgba(255,255,255,0.52);
     }
     .foto-preview { width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; margin-top: 10px; }
+    .pdf-msg { margin-top: 10px; font-size: 13px; font-weight: 700; color: #166534; text-align: center; }
     .hidden { display: none !important; }
 
     @media (min-width: 700px) {
@@ -294,7 +292,7 @@
 </head>
 <body>
 
-  <!-- PANTALLA 0: PORTADA CORPORATIVA + PILOTO (SIN BARRA SUPERIOR Y SIN ONDAS) -->
+  <!-- PANTALLA 0: PORTADA CORPORATIVA + PILOTO -->
   <div id="pantallaPiloto">
     <div class="hero-aysen">
       <svg class="hero-svg-art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -310,10 +308,7 @@
         <path d="M0 300 L220 205 L430 275 L640 185 L860 265 L1050 195 L1200 250 L1200 400 L0 400 Z" fill="#164A6B" opacity="0.65"/>
       </svg>
 
-      <!-- Foto corporativa opcional (si subes portada-empresa.jpg a GitHub) -->
       <img src="./portada-empresa.jpg" class="hero-bg-photo" onerror="this.style.display='none'" alt="" />
-
-      <!-- Degradado descendente suave hacia la tarjeta -->
       <div class="hero-gradient-down"></div>
 
       <span id="offlineStatus" class="offline-pill">⏳ Cargando offline...</span>
@@ -347,4 +342,12 @@
           <option value="Andrés Morales">Andrés Morales</option>
           <option value="Cristian Alarcón">Cristian Alarcón</option>
           <option value="Gonzalo Vera">Gonzalo Vera</option>
-          <option
+          <option value="Ignacio Silva">Ignacio Silva</option>
+          <option value="Patricio Herrera">Patricio Herrera</option>
+        </select>
+
+        <div style="margin-top:22px;">
+          <button class="btn btn-verde" onclick="irADatosCentro()">SIGUIENTE</button>
+        </div>
+      </div>
+ 
