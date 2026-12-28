@@ -178,7 +178,18 @@
     </div>
   </div>
 
-  <script src="./app.js"></script>
-  <script src="./pdf.js"></script>
+  <div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">v5</div>
+  <script>
+    window.onerror = function(msg, src, line) {
+      alert('Error en ' + src + ' (línea ' + line + '): ' + msg);
+    };
+  </script>
+  <script src="./app.js" onerror="alert('No cargó app.js')"></script>
+  <script src="./pdf.js" onerror="alert('No cargó pdf.js')"></script>
+  <script>
+    if (typeof irADatosCentro !== 'function') {
+      alert('app.js quedó cortado o con un error al pegarlo.');
+    }
+  </script>
 </body>
 </html>
