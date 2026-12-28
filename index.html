@@ -20,7 +20,7 @@
       -webkit-backdrop-filter: blur(20px) saturate(180%);
       border-bottom: 1px solid rgba(255,255,255,0.85);
       box-shadow: 0 8px 24px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95);
-      color: #0f172a; padding: 14px 16px;
+      color: #0f172a; padding: 14px 18px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .hdr-brand { display: flex; align-items: center; gap: 10px; }
@@ -36,7 +36,7 @@
     .container { max-width: 840px; margin: 0 auto; padding: 14px; }
     .container.con-footer { padding-bottom: 86px; }
     .card {
-      background: rgba(255,255,255,0.82);
+      background: rgba(255,255,255,0.84);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255,255,255,0.92);
       border-radius: 16px; padding: 18px;
@@ -46,9 +46,9 @@
       background: rgba(224,242,254,0.75); border: 1px solid rgba(125,211,252,0.8);
       color: #0369a1; padding: 11px 14px; border-radius: 11px; font-weight: 600; margin-bottom: 14px; font-size: 14.5px;
     }
-    label { display: block; font-weight: 700; margin: 13px 0 6px; font-size: 15.5px; color: #1e293b; }
+    label { display: block; font-weight: 700; margin: 13px 0 6px; font-size: 15px; color: #1e293b; }
     input[type="text"], input[type="number"], select, textarea {
-      width: 100%; padding: 12px 14px; font-size: 16.5px; border: 1.5px solid #cbd5e1;
+      width: 100%; padding: 12px 14px; font-size: 16px; border: 1.5px solid #cbd5e1;
       border-radius: 11px; background: rgba(255,255,255,0.95); color: #0f172a;
     }
     .btn {
@@ -58,9 +58,10 @@
     .btn-verde { background: linear-gradient(135deg, #15803d, #166534); color: #fff; box-shadow: 0 4px 12px rgba(22,101,52,0.25); }
     .btn-azul { background: linear-gradient(135deg, #0369a1, #1d4ed8); color: #fff; box-shadow: 0 4px 14px rgba(29,78,216,0.28); }
     .btn-sec {
-      background: rgba(255,255,255,0.75); border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(255,255,255,0.8); border: 1px solid rgba(148,163,184,0.5);
       color: #0f172a; padding: 8px 12px; font-size: 13px; width: auto; border-radius: 10px; white-space: nowrap;
     }
+    .solo-pc { display: none; }
     .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: rgba(255,255,255,0.7); border-bottom: 1px solid #e2e8f0; }
     .tab { padding: 10px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; background: #e2e8f0; color: #0f172a; cursor: pointer; white-space: nowrap; }
     .tab.active { background: #0284c7; color: #fff; }
@@ -68,8 +69,8 @@
 
     .modulo-card {
       background: rgba(255,255,255,0.92); border: 1.5px solid rgba(14,116,144,0.35);
-      border-radius: 14px; padding: 10px; margin-bottom: 16px;
-      box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+      border-radius: 14px; padding: 12px; margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.06); min-width: 0;
     }
     .modulo-hdr {
       display: flex; align-items: center; justify-content: space-between;
@@ -100,15 +101,16 @@
     .eventos-vacio { font-size: 13px; color: #64748b; background: #f8fafc; border-radius: 8px; padding: 10px; text-align: center; }
     .item-card {
       background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 10px;
-      margin-bottom: 6px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+      margin-bottom: 6px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: background .15s;
     }
+    .item-card:hover { background: #f0f9ff; border-color: #7dd3fc; }
     .item-card:active { background: #e0f2fe; }
     .num-circle { width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 7px; flex-shrink: 0; }
     .btn-del { background: none; border: none; color: #dc2626; font-size: 20px; cursor: pointer; padding: 4px 6px; }
     .edit-hint { font-size: 11px; color: #64748b; margin-top: 2px; }
 
-    .leyenda { display: flex; justify-content: center; gap: 16px; margin: 4px 0 14px; font-size: 13px; flex-wrap: wrap; }
+    .leyenda { display: flex; justify-content: center; gap: 18px; margin: 4px 0 14px; font-size: 13px; flex-wrap: wrap; }
     .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 5px; }
     .footer-pdf { position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 14px; background: rgba(255,255,255,0.82); backdrop-filter: blur(14px); border-top: 1px solid rgba(255,255,255,0.9); z-index: 25; }
     .footer-pdf .btn { max-width: 812px; margin: 0 auto; }
@@ -125,6 +127,34 @@
     .chip.active { background: #c2410c; border-color: #c2410c; color: #fff; }
     .foto-preview { width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; margin-top: 10px; }
     .hidden { display: none !important; }
+
+    /* Adaptación automática para tablet / modal centrado */
+    @media (min-width: 700px) {
+      .modal-bg { align-items: center; padding: 20px; }
+      .modal { border-radius: 20px; box-shadow: 0 24px 60px rgba(15,23,42,0.28); }
+    }
+
+    /* Adaptación automática para Computador (PC / Escritorio >= 960px) */
+    @media (min-width: 960px) {
+      header { padding: 14px 32px; }
+      .solo-pc { display: inline-flex; }
+      .footer-pdf { display: none; }
+      #pantallaDatos .container { max-width: 700px; margin-top: 26px; }
+      #pantallaDatos .card { padding: 26px 28px; }
+      .form-grid-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .form-grid-pc label { margin-top: 4px; }
+      .form-full { grid-column: 1 / -1; }
+      #pantallaPlano .container { max-width: 1420px; padding: 18px 28px 34px; }
+      .modulos-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+      .modulos-grid-2 .modulo-card { margin-bottom: 0; }
+      .modulo-split { display: grid; grid-template-columns: 1.65fr 1fr; gap: 20px; align-items: start; }
+      .modulo-split .eventos-modulo {
+        margin-top: 0; padding-top: 0; border-top: none;
+        border-left: 1.5px dashed #cbd5e1; padding-left: 18px;
+        max-height: 430px; overflow-y: auto;
+      }
+      .otros-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
+    }
   </style>
 </head>
 <body>
@@ -144,29 +174,39 @@
       <div class="card">
         <div class="info-box">Paso 1: Completa los datos del centro, módulos y jaulas.</div>
 
-        <label for="centro">Centro de Cultivo</label>
-        <input type="text" id="centro" placeholder="Ej: Metrencue" />
+        <div class="form-grid-pc">
+          <div>
+            <label for="centro">Centro de Cultivo</label>
+            <input type="text" id="centro" placeholder="Ej: Metrencue" />
+          </div>
 
-        <label for="cantModulos">Cantidad de Módulos del Centro</label>
-        <select id="cantModulos" onchange="onCambioCantModulos()">
-          <option value="1">1</option>
-          <option value="2" selected>2</option>
-        </select>
+          <div>
+            <label for="cantModulos">Cantidad de Módulos del Centro</label>
+            <select id="cantModulos" onchange="onCambioCantModulos()">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+            </select>
+          </div>
 
-        <label id="lblJaulas100" for="cantJaulas100">Números de Jaulas - Módulo 100</label>
-        <input type="number" id="cantJaulas100" min="1" max="30" placeholder="Ej: 10" />
+          <div>
+            <label id="lblJaulas100" for="cantJaulas100">Números de Jaulas - Módulo 100</label>
+            <input type="number" id="cantJaulas100" min="1" max="30" placeholder="Ej: 10" />
+          </div>
 
-        <div id="wrapJaulas200">
-          <label for="cantJaulas200">Números de Jaulas - Módulo 200</label>
-          <input type="number" id="cantJaulas200" min="1" max="30" placeholder="Ej: 10" />
+          <div id="wrapJaulas200">
+            <label for="cantJaulas200">Números de Jaulas - Módulo 200</label>
+            <input type="number" id="cantJaulas200" min="1" max="30" placeholder="Ej: 10" />
+          </div>
+
+          <div class="form-full">
+            <label for="dimension">Dimensión de la Jaula</label>
+            <select id="dimension">
+              <option value="30x30" selected>30x30 metros</option>
+              <option value="40x40">40x40 metros</option>
+              <option value="20x20">20x20 metros</option>
+            </select>
+          </div>
         </div>
-
-        <label for="dimension">Dimensión de la Jaula</label>
-        <select id="dimension">
-          <option value="30x30" selected>30x30 metros</option>
-          <option value="40x40">40x40 metros</option>
-          <option value="20x20">20x20 metros</option>
-        </select>
 
         <div style="margin-top:22px;">
           <button class="btn btn-verde" onclick="irAlPlano()">IR AL PLANO DE LA RED</button>
@@ -185,7 +225,10 @@
           <small id="hdrSub">Dimensión</small>
         </div>
       </div>
-      <button class="btn btn-sec" onclick="volverADatos()">Editar datos</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="btn btn-azul solo-pc" onclick="generarPDF()" style="width:auto; padding:9px 16px; font-size:13.5px; border-radius:10px;">📄 GENERAR INFORME PDF</button>
+        <button class="btn btn-sec" onclick="volverADatos()">Editar datos</button>
+      </div>
     </header>
 
     <div id="avisoTexto" class="aviso"></div>
@@ -200,13 +243,15 @@
       <div id="modulosContainer30"></div>
 
       <div id="otrosPlanosWrap" class="hidden">
-        <div class="card" style="padding:12px;">
-          <label for="jaulaSelect" style="margin:0 0 6px; font-size:14px;">Jaula seleccionada:</label>
-          <select id="jaulaSelect" onchange="state.jaulaActual=this.value; renderOtrosPlanos();" style="padding:9px; font-size:15px;"></select>
-          <div id="tabsCaras" class="tabs" style="padding:10px 0 4px; border:none; background:none;"></div>
-          <canvas id="planoCanvasOtros" class="plano-canvas" style="width:100%; border:2px solid #0284c7; border-radius:10px;"></canvas>
+        <div class="otros-grid">
+          <div class="card" style="padding:12px;">
+            <label for="jaulaSelect" style="margin:0 0 6px; font-size:14px;">Jaula seleccionada:</label>
+            <select id="jaulaSelect" onchange="state.jaulaActual=this.value; renderOtrosPlanos();" style="padding:9px; font-size:15px;"></select>
+            <div id="tabsCaras" class="tabs" style="padding:10px 0 4px; border:none; background:none;"></div>
+            <canvas id="planoCanvasOtros" class="plano-canvas" style="width:100%; border:2px solid #0284c7; border-radius:10px;"></canvas>
+          </div>
+          <div id="listasOtrosModulos"></div>
         </div>
-        <div id="listasOtrosModulos"></div>
       </div>
     </div>
 
@@ -280,6 +325,7 @@
 
   function es30() { return state.dimension === '30x30'; }
   function ladoMetros() { return state.dimension === '30x30' ? 30 : (state.dimension === '20x20' ? 20 : 40); }
+  function esPC() { return window.innerWidth >= 960; }
 
   function onCambioCantModulos() {
     const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
@@ -363,7 +409,7 @@
     const lista = state.hallazgos.filter(h => h.modulo === modCodigo);
     let body = '';
     if (lista.length === 0) {
-      body = `<div class="eventos-vacio">Sin eventos registrados en Módulo ${modCodigo}. Toca sobre este plano para agregar.</div>`;
+      body = `<div class="eventos-vacio">Sin eventos registrados en Módulo ${modCodigo}. Haz clic en el plano para agregar.</div>`;
     } else {
       body = lista.map(h => {
         const idxGlobal = state.hallazgos.indexOf(h);
@@ -374,7 +420,7 @@
             <div style="font-weight:700; font-size:14.5px;">${h.subtipo}</div>
             <div style="font-size:12.5px; color:#475569;">${h.relinga}</div>
             ${h.obs ? `<div style="font-size:12.5px; margin-top:2px;">Obs: ${h.obs}</div>` : ''}
-            ${h.foto ? `<div style="font-size:11.5px; color:#0369a1; font-weight:700; margin-top:2px;">📷 Foto adjunta (toca para editar)</div>` : `<div class="edit-hint">Toca aquí para agregar foto o nota</div>`}
+            ${h.foto ? `<div style="font-size:11.5px; color:#0369a1; font-weight:700; margin-top:2px;">📷 Foto adjunta (clic para editar)</div>` : `<div class="edit-hint">Toca aquí para agregar foto o nota</div>`}
           </div>
           ${h.foto ? `<img src="${h.foto}" class="thumb" />` : ''}
           <button class="btn-del" onclick="event.stopPropagation(); eliminarHallazgo(${idxGlobal})">🗑️</button>
@@ -395,9 +441,13 @@
     if (es30()) {
       otrosWrap.classList.add('hidden');
       cont30.classList.remove('hidden');
+      cont30.className = state.cantModulos === 2 ? 'modulos-grid-2' : '';
+
       aviso.textContent = state.cantModulos === 2
         ? 'Planos y listados separados por Módulo (impares arriba, pares abajo). Toca un punto para registrar.'
         : 'Plano Módulo 100 (impares arriba, pares abajo). Toca un punto para registrar.';
+
+      const splitClass = state.cantModulos === 1 ? 'modulo-split' : '';
 
       cont30.innerHTML = state.modulos.map(m => {
         const cantPts = state.hallazgos.filter(h => h.modulo === m.codigo).length;
@@ -411,25 +461,27 @@
             <span class="modulo-badge">MÓDULO ${m.codigo}</span>
             <span class="modulo-sub">Jaulas ${m.inicio} al ${m.codigo + m.cantidad}${cantPts > 0 ? ` • ${cantPts} obs.` : ''}</span>
           </div>
-          <div class="plano-outer">
-            <div class="labels-col">
-              <div class="labels-pad"></div>
-              <div class="labels-mid">
-                <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
-                <div class="lbl-fondo"><div class="badge-fondo">FONDO<br>LOBERO</div></div>
-                <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
+          <div class="${splitClass}">
+            <div class="plano-outer">
+              <div class="labels-col">
+                <div class="labels-pad"></div>
+                <div class="labels-mid">
+                  <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
+                  <div class="lbl-fondo"><div class="badge-fondo">FONDO<br>LOBERO</div></div>
+                  <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
+                </div>
+                <div class="labels-pad"></div>
               </div>
-              <div class="labels-pad"></div>
-            </div>
-            <div class="plano-scroll">
-              <div id="inner_${m.codigo}">
-                <div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${topBoxes}</div>
-                <canvas id="canvas_${m.codigo}" class="plano-canvas"></canvas>
-                <div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${botBoxes}</div>
+              <div class="plano-scroll">
+                <div id="inner_${m.codigo}">
+                  <div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${topBoxes}</div>
+                  <canvas id="canvas_${m.codigo}" class="plano-canvas"></canvas>
+                  <div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${botBoxes}</div>
+                </div>
               </div>
             </div>
+            ${htmlListaEventosModulo(m.codigo)}
           </div>
-          ${htmlListaEventosModulo(m.codigo)}
         </div>`;
       }).join('');
 
@@ -456,8 +508,10 @@
 
   function dibujarCanvas30(mod, cv) {
     const scrollW = cv.closest('.plano-scroll').clientWidth || 280;
-    const w = Math.max(scrollW, mod.secs * 50);
-    const h = Math.max(195, Math.round(scrollW * 0.66));
+    const w = Math.max(scrollW, mod.secs * (esPC() ? 60 : 50));
+    const h = esPC()
+      ? Math.min(340, Math.max(210, Math.round(scrollW * 0.56)))
+      : Math.max(195, Math.round(scrollW * 0.66));
     document.getElementById(`inner_${mod.codigo}`).style.width = w + 'px';
 
     const dpr = window.devicePixelRatio || 1;
@@ -507,7 +561,9 @@
 
     const cv = document.getElementById('planoCanvasOtros');
     const w = cv.parentElement.clientWidth - 24 || 300;
-    const h = state.caraActual === 'fondo' ? Math.round(w * 0.8) : Math.round(w * 0.68);
+    const h = esPC()
+      ? Math.min(390, state.caraActual === 'fondo' ? Math.round(w * 0.72) : Math.round(w * 0.58))
+      : (state.caraActual === 'fondo' ? Math.round(w * 0.8) : Math.round(w * 0.68));
     const dpr = window.devicePixelRatio || 1;
     cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
     const c = cv.getContext('2d');
@@ -566,8 +622,12 @@
     });
   }
 
+  let resizeTimer;
   window.addEventListener('resize', () => {
-    if (!document.getElementById('pantallaPlano').classList.contains('hidden')) renderUI();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!document.getElementById('pantallaPlano').classList.contains('hidden')) renderUI();
+    }, 100);
   });
 
   function detectarUbicacion(modCodigo, nx, ny) {
