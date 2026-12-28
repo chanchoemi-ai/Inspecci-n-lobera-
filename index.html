@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Inspección Red Lobera</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root { --azul: #0D47A1; --verde: #1B5E20; --fondo: #F2F5F9; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--fondo); color: #1f2937; }
+    header { background: var(--azul); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { margin: 0; font-size: 18px; }
+    header small { display: block; opacity: .85; font-size: 13px; margin-top: 2px; }
+    .container { max-width: 780px; margin: 0 auto; padding: 16px; }
+    .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 14px; }
+    .info-box { background: #E3F2FD; border: 1px solid #90CAF9; color: var(--azul); padding: 12px 14px; border-radius: 10px; font-weight: 600; margin-bottom: 18px; }
+    label { display: block; font-weight: 700; margin: 14px 0 6px; font-size: 16px; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; padding: 12px 14px; font-size: 17px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #fff;
+    }
+    .btn {
+      width: 100%; padding: 15px; font-size: 17px; font-weight: 700; border: none; border-radius: 12px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-verde { background: var(--verde); color: #fff; }
+    .btn-azul { background: var(--azul); color: #fff; }
+    .btn-sec { background: #e2e8f0; color: #1e293b; padding: 8px 12px; font-size: 13px; width: auto; border-radius: 8px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+    .tab { padding: 10px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; background: #E8EEF5; color: var(--azul); cursor: pointer; white-space: nowrap; }
+    .tab.active { background: var(--azul); color: #fff; }
+    .aviso { background: #FFF8E1; color: #5D4037; text-align: center; padding: 8px 12px; font-size: 14px; font-weight: 600; }
+    .plano-wrap { background: #fff; border: 2px solid #1565C0; border-radius: 12px; padding: 8px; display: flex; align-items: stretch; gap: 6px; }
+    .labels-30 { width: 70px; display: flex; flex-direction: column; flex-shrink: 0; }
+    .lbl-pared { height: 22.22%; display: flex; align-items: center; justify-content: center; }
+    .lbl-fondo { height: 55.56%; display: flex; align-items: center; justify-content: center; border-right: 2px solid #C99A18; padding-right: 3px; }
+    .badge-pared { background: #0E6F6E; color: #fff; font-size: 9px; font-weight: 700; text-align: center; padding: 5px 4px; border-radius: 5px; line-height: 1.2; width: 100%; }
+    .badge-fondo { background: #fff; color: #8C6400; border: 1.5px solid #C99A18; font-size: 9px; font-weight: 700; text-align: center; padding: 6px 3px; border-radius: 5px; line-height: 1.2; width: 100%; }
+    canvas#planoCanvas { width: 100%; display: block; cursor: crosshair; touch-action: manipulation; border-radius: 4px; }
+    .leyenda { display: flex; justify-content: center; gap: 16px; margin: 10px 0 16px; font-size: 13px; flex-wrap: wrap; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 5px; }
+    .item-card { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+    .num-circle { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+    .btn-del { background: none; border: none; color: #dc2626; font-size: 22px; cursor: pointer; padding: 4px 8px; }
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 90vh; overflow-y: auto; }
+    .tipo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .tipo-btn { padding: 14px 8px; border-radius: 12px; border: 2px solid #cbd5e1; background: #f8fafc; font-weight: 700; font-size: 14px; cursor: pointer; text-align: center; }
+    .tipo-btn.sel-rotura { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    .tipo-btn.sel-resto { background: #c2410c; border-color: #c2410c; color: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { padding: 8px 14px; border-radius: 20px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .chip.active { background: #c2410c; border-color: #c2410c; color: #fff; }
+    .foto-preview { width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; margin-top: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA 1: DATOS DE LA JAULA -->
+  <div id="pantallaDatos">
+    <header>
+      <h1>Inspección Red Lobera</h1>
+    </header>
+    <div class="container">
+      <div class="card">
+        <div class="info-box">Paso 1: Completa los datos de la jaula a inspeccionar.</div>
+        <label for="centro">Centro de Cultivo</label>
+        <input type="text" id="centro" placeholder="Ej: Centro Melinka / Punta Alta" />
+
+        <label for="jaula">Número de Jaula</label>
+        <input type="number" id="jaula" placeholder="Ej: 104" />
+
+        <label for="dimension">Dimensión de la Jaula</label>
+        <select id="dimension">
+          <option value="30x30" selected>30x30 metros</option>
+          <option value="40x40">40x40 metros</option>
+          <option value="20x20">20x20 metros</option>
+        </select>
+
+        <div style="margin-top:24px;">
+          <button class="btn btn-verde" onclick="irAlPlano()">IR AL PLANO DE LA RED</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 2: PLANO Y OBSERVACIONES -->
+  <div id="pantallaPlano" class="hidden">
+    <header>
+      <div>
+        <h1 id="hdrTitulo">Centro - Jaula</h1>
+        <small id="hdrSub">Dimensión: 30x30 m</small>
+      </div>
+      <button class="btn btn-sec" onclick="volverADatos()">Editar datos</button>
+    </header>
+
+    <div id="tabsCaras" class="tabs hidden"></div>
+    <div id="avisoTexto" class="aviso"></div>
+
+    <div class="container">
+      <div class="plano-wrap">
+        <div id="labels30" class="labels-30 hidden">
+          <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
+          <div class="lbl-fondo"><div class="badge-fondo">FONDO<br>LOBERO</div></div>
+          <div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <canvas id="planoCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="leyenda">
+        <span><span class="dot" style="background:#b91c1c;"></span>Rotura</span>
+        <span><span class="dot" style="background:#c2410c;"></span>Resto Náufrago</span>
+        <span><span class="dot" style="background:#0D47A1;"></span>Con foto</span>
+      </div>
+
+      <h3 style="margin:0 0 10px;">Observaciones registradas (<span id="countHallazgos">0</span>)</h3>
+      <div id="listaHallazgos"></div>
+
+      <div style="margin-top:16px; position:sticky; bottom:10px;">
+        <button class="btn btn-azul" id="btnPdf" onclick="generarPDF()">GENERAR INFORME PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO HALLAZGO -->
+  <div id="modalBg" class="modal-bg">
+    <div class="modal">
+      <h2 style="margin:0 0 4px;" id="modalTitulo">Nuevo Hallazgo #1</h2>
+      <div id="modalUbicacion" style="color:#0D47A1; font-weight:700; font-size:14px; margin-bottom:14px;"></div>
+
+      <label>¿Qué encontraste?</label>
+      <div class="tipo-grid">
+        <button type="button" id="btnTipoRotura" class="tipo-btn sel-rotura" onclick="setTipo('rotura')">⚠️ ROTURA</button>
+        <button type="button" id="btnTipoResto" class="tipo-btn" onclick="setTipo('resto')">⚓ RESTO NÁUFRAGO</button>
+      </div>
+
+      <div id="subtipoBox" class="hidden">
+        <label>Tipo de resto náufrago:</label>
+        <div class="chips" id="chipsResto">
+          <button type="button" class="chip active" onclick="setSubtipo(this,'Tacho')">Tacho</button>
+          <button type="button" class="chip" onclick="setSubtipo(this,'Baranda')">Baranda</button>
+          <button type="button" class="chip" onclick="setSubtipo(this,'Cabo / Cuerda')">Cabo / Cuerda</button>
+          <button type="button" class="chip" onclick="setSubtipo(this,'Otro resto')">Otro resto</button>
+        </div>
+      </div>
+
+      <label for="obsInput">Observación breve (opcional)</label>
+      <textarea id="obsInput" rows="2" placeholder="Ej: Rotura de 40 cm / Tacho atrapado en relinga"></textarea>
+
+      <label>Foto de respaldo (opcional, saldrá en el PDF con hipervínculo)</label>
+      <div style="display:flex; gap:8px;">
+        <label class="btn btn-sec" style="flex:1; margin:0; text-align:center; padding:12px;">
+          📷 Tomar Foto
+          <input type="file" id="inputCamara" accept="image/*" capture="environment" class="hidden" onchange="cargarFoto(event)" />
+        </label>
+        <label class="btn btn-sec" style="flex:1; margin:0; text-align:center; padding:12px;">
+          🖼️ Galería
+          <input type="file" id="inputGaleria" accept="image/*" class="hidden" onchange="cargarFoto(event)" />
+        </label>
+      </div>
+      <div id="previewWrap" class="hidden" style="position:relative;">
+        <img id="fotoPreview" class="foto-preview" />
+        <button type="button" onclick="quitarFoto()" style="position:absolute; top:16px; right:8px; background:#000a; color:#fff; border:none; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer;">✕</button>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" class="btn btn-sec" style="flex:1; padding:14px;" onclick="cerrarModal()">Cancelar</button>
+        <button type="button" class="btn btn-verde" style="flex:2;" onclick="guardarHallazgo()">GUARDAR PUNTO</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let state = { centro: '', jaula: '', dimension: '30x30', caraActual: 'plano30', hallazgos: [] };
+  let draft = { x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
+  const CARAS = [
+    { id: 'cara1', corta: 'Cara 1', full: 'Cara 1 (Pasillo / Norte)' },
+    { id: 'cara2', corta: 'Cara 2', full: 'Cara 2 (Este)' },
+    { id: 'cara3', corta: 'Cara 3', full: 'Cara 3 (Canal / Sur)' },
+    { id: 'cara4', corta: 'Cara 4', full: 'Cara 4 (Oeste)' },
+    { id: 'fondo', corta: 'Fondo', full: 'Fondo de Red' }
+  ];
+
+  const canvas = document.getElementById('planoCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function es30() { return state.dimension === '30x30'; }
+  function ladoMetros() { return state.dimension === '30x30' ? 30 : (state.dimension === '20x20' ? 20 : 40); }
+
+  function irAlPlano() {
+    const c = document.getElementById('centro').value.trim();
+    const j = document.getElementById('jaula').value.trim();
+    const d = document.getElementById('dimension').value;
+    if (!c || !j) { alert('Por favor ingresa el Centro y el N° de Jaula.'); return; }
+    if (state.dimension !== d && state.hallazgos.length > 0) {
+      if (!confirm('Si cambias la dimensión de la jaula se limpiarán los puntos actuales. ¿Continuar?')) return;
+      state.hallazgos = [];
+    }
+    state.centro = c; state.jaula = j; state.dimension = d;
+    state.caraActual = es30() ? 'plano30' : 'cara1';
+
+    document.getElementById('pantallaDatos').classList.add('hidden');
+    document.getElementById('pantallaPlano').classList.remove('hidden');
+    document.getElementById('hdrTitulo').textContent = `${c} - Jaula ${j}`;
+    document.getElementById('hdrSub').textContent = `Dimensión: ${d} m`;
+    renderUI();
+  }
+
+  function volverADatos() {
+    document.getElementById('pantallaPlano').classList.add('hidden');
+    document.getElementById('pantallaDatos').classList.remove('hidden');
+  }
+
+  function renderUI() {
+    const tabsEl = document.getElementById('tabsCaras');
+    const labels30 = document.getElementById('labels30');
+    const aviso = document.getElementById('avisoTexto');
+
+    if (es30()) {
+      tabsEl.classList.add('hidden');
+      labels30.classList.remove('hidden');
+      aviso.textContent = 'Toca el punto exacto en el mapa (Pared Lateral o Fondo Lobero) para agregar rotura o resto.';
+    } else {
+      labels30.classList.add('hidden');
+      tabsEl.classList.remove('hidden');
+      tabsEl.innerHTML = CARAS.map(c => {
+        const cnt = state.hallazgos.filter(h => h.cara === c.id).length;
+        const txt = cnt > 0 ? `${c.corta} (${cnt})` : c.corta;
+        return `<button class="tab ${state.caraActual === c.id ? 'active' : ''}" onclick="cambiarCara('${c.id}')">${txt}</button>`;
+      }).join('');
+      const obj = CARAS.find(c => c.id === state.caraActual);
+      aviso.textContent = `Toca el punto exacto en "${obj.full}" para agregar rotura o resto.`;
+    }
+    dibujarPlano();
+    renderLista();
+  }
+
+  function cambiarCara(id) { state.caraActual = id; renderUI(); }
+
+  function dibujarPlano() {
+    const w = canvas.parentElement.clientWidth || 320;
+    const h = es30() ? Math.round(w * 0.72) : (state.caraActual === 'fondo' ? Math.round(w * 0.82) : Math.round(w * 0.70));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    if (es30()) {
+      const yTop = h * (4 / 18), yBot = h * (14 / 18);
+      ctx.fillStyle = '#DDF3EC'; ctx.fillRect(0, 0, w, yTop);
+      ctx.fillStyle = '#FDE8A6'; ctx.fillRect(0, yTop, w, yBot - yTop);
+      ctx.fillStyle = '#DDF3EC'; ctx.fillRect(0, yBot, w, h - yBot);
+
+      ctx.strokeStyle = '#4B5563'; ctx.lineWidth = 0.7;
+      for (let c = 1; c < 30; c++) {
+        if (c % 5 === 0) continue;
+        const x = w * (c / 30);
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let r = 1; r < 18; r++) {
+        if (r === 4 || r === 14) continue;
+        const y = h * (r / 18);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 2;
+      for (let c = 0; c <= 30; c += 5) {
+        if (c === 15) continue;
+        const x = w * (c / 30);
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      [0, yTop, yBot, h].forEach(y => {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      });
+
+      const bw = Math.max(4, Math.min(7, w * 0.016));
+      ctx.fillStyle = '#FACC15'; ctx.fillRect(w * 0.5 - bw / 2, 0, bw, h);
+      ctx.strokeStyle = '#854D0E'; ctx.lineWidth = 1; ctx.strokeRect(w * 0.5 - bw / 2, 0, bw, h);
+    } else {
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#E3ECF5'; ctx.lineWidth = 1;
+      for (let i = 1; i < 16; i++) { const x = w * (i / 16); ctx.beginPath(); ctx.moveTo(x, h*0.08); ctx.lineTo(x, h*0.92); ctx.stroke(); }
+      for (let j = 1; j < 12; j++) { const y = h * (j / 12); ctx.beginPath(); ctx.moveTo(w*0.06, y); ctx.lineTo(w*0.94, y); ctx.stroke(); }
+
+      if (state.caraActual === 'fondo') {
+        ctx.strokeStyle = '#0D47A1'; ctx.lineWidth = 3; ctx.strokeRect(w*0.08, h*0.08, w*0.84, h*0.84);
+        [0.29, 0.5, 0.71].forEach(f => {
+          ctx.lineWidth = f === 0.5 ? 3 : 1.8;
+          ctx.beginPath(); ctx.moveTo(w*f, h*0.08); ctx.lineTo(w*f, h*0.92); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(w*0.08, h*f); ctx.lineTo(w*0.92, h*f); ctx.stroke();
+        });
+      } else {
+        const m = ladoMetros();
+        [0.06, 0.28, 0.50, 0.72, 0.94].forEach((rx, idx) => {
+          ctx.strokeStyle = (idx === 0 || idx === 4) ? '#0D47A1' : '#1976D2';
+          ctx.lineWidth = (idx === 0 || idx === 4) ? 3 : 1.8;
+          ctx.beginPath(); ctx.moveTo(w*rx, h*0.08); ctx.lineTo(w*rx, h*0.92); ctx.stroke();
+          ctx.fillStyle = '#0D47A1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(Math.round((m/4)*idx) + 'm', w*rx, h*0.98);
+        });
+        const noms = ['Cabecero', 'Relinga 1', 'Relinga 2', 'Pie / Fondo'];
+        [0.08, 0.37, 0.66, 0.92].forEach((ry, idx) => {
+          ctx.strokeStyle = (idx === 0 || idx === 3) ? '#0D47A1' : '#1976D2';
+          ctx.lineWidth = (idx === 0 || idx === 3) ? 3 : 1.8;
+          ctx.beginPath(); ctx.moveTo(w*0.06, h*ry); ctx.lineTo(w*0.94, h*ry); ctx.stroke();
+          ctx.fillStyle = '#0D47A1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(noms[idx], w*0.5, h*ry - 4);
+        });
+      }
+    }
+
+    const visibles = es30() ? state.hallazgos : state.hallazgos.filter(x => x.cara === state.caraActual);
+    visibles.forEach(item => {
+      const cx = item.x * w, cy = item.y * h;
+      ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+      ctx.fillStyle = item.tipo === 'rotura' ? '#b91c1c' : '#c2410c'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(item.numero), cx, cy + 0.5);
+      if (item.foto) {
+        ctx.beginPath(); ctx.arc(cx + 10, cy - 10, 5, 0, Math.PI * 2); ctx.fillStyle = '#0D47A1'; ctx.fill();
+      }
+    });
+  }
+
+  window.addEventListener('resize', () => { if (!document.getElementById('pantallaPlano').classList.contains('hidden')) dibujarPlano(); });
+
+  canvas.addEventListener('click', e => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = Math.max(0.01, Math.min(0.99, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0.01, Math.min(0.99, (e.clientY - rect.top) / rect.height));
+    abrirModal(nx, ny);
+  });
+
+  function detectarRelinga(nx, ny) {
+    if (es30()) {
+      const mx = Math.round(nx * 30);
+      const fila = Math.min(17.99, ny * 18);
+      let zona = fila < 4 ? `Pared Lateral Sup. (Fila ${Math.floor(fila)+1})`
+        : (fila < 14 ? `Fondo Lobero (Fila ${Math.floor(fila-4)+1})` : `Pared Lateral Inf. (Fila ${Math.floor(fila-14)+1})`);
+      if (Math.abs(fila - 4) <= 0.35) zona = 'Relinga Unión Pared Sup. / Fondo';
+      else if (Math.abs(fila - 14) <= 0.35) zona = 'Relinga Unión Fondo / Pared Inf.';
+      else if (fila <= 0.35) zona = 'Cabecero Pared Lateral Sup.';
+      else if (fila >= 17.65) zona = 'Cabecero Pared Lateral Inf.';
+      if (Math.abs(nx - 0.5) <= 0.025) return `${zona} • Relinga Central Amarilla (15 m)`;
+      for (const m of [0,5,10,20,25,30]) if (Math.abs(nx*30 - m) <= 0.6) return `${zona} • Relinga Vertical (${m} m)`;
+      return `${zona} (a ${mx} m)`;
+    }
+    const m = ladoMetros();
+    const mx = Math.round(Math.max(0, Math.min(1, (nx - 0.06) / 0.88)) * m);
+    if (state.caraActual === 'fondo') {
+      const my = Math.round(Math.max(0, Math.min(1, (ny - 0.08) / 0.84)) * m);
+      if (nx < 0.14 || nx > 0.86 || ny < 0.14 || ny > 0.86) return `Relinga Perimetral de Fondo (${mx} m, ${my} m)`;
+      if (Math.abs(nx - 0.5) < 0.08 || Math.abs(ny - 0.5) < 0.08) return `Relinga Central de Fondo (${mx} m, ${my} m)`;
+      return `Paño de Fondo (${mx} m, ${my} m)`;
+    }
+    let niv = Math.abs(ny - 0.08) <= 0.08 ? 'Relinga Superior (Cabecero)'
+      : Math.abs(ny - 0.37) <= 0.08 ? 'Relinga Intermedia 1'
+      : Math.abs(ny - 0.66) <= 0.08 ? 'Relinga Intermedia 2'
+      : Math.abs(ny - 0.92) <= 0.08 ? 'Relinga Inferior (Pie)'
+      : ny < 0.37 ? 'Paño Superior' : ny < 0.66 ? 'Paño Medio' : 'Paño Inferior';
+    return `${niv} (a ${mx} m)`;
+  }
+
+  function abrirModal(nx, ny) {
+    draft = { x: nx, y: ny, relinga: detectarRelinga(nx, ny), tipo: 'rotura', subtipo: 'Tacho', foto: null };
+    document.getElementById('modalTitulo').textContent = `Nuevo Hallazgo #${state.hallazgos.length + 1}`;
+    document.getElementById('modalUbicacion').textContent = draft.relinga;
+    document.getElementById('obsInput').value = '';
+    quitarFoto();
+    setTipo('rotura');
+    document.getElementById('modalBg').classList.add('open');
+  }
+
+  function cerrarModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+  function setTipo(t) {
+    draft.tipo = t;
+    document.getElementById('btnTipoRotura').className = 'tipo-btn ' + (t === 'rotura' ? 'sel-rotura' : '');
+    document.getElementById('btnTipoResto').className = 'tipo-btn ' + (t === 'resto' ? 'sel-resto' : '');
+    document.getElementById('subtipoBox').classList.toggle('hidden', t === 'rotura');
+  }
+
+  function setSubtipo(btn, val) {
+    draft.subtipo = val;
+    document.querySelectorAll('#chipsResto .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function cargarFoto(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1000;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const c = document.createElement('canvas');
+        c.width = img.width * scale; c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        draft.foto = c.toDataURL('image/jpeg', 0.75);
+        document.getElementById('fotoPreview').src = draft.foto;
+        document.getElementById('previewWrap').classList.remove('hidden');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    ev.target.value = '';
+  }
+
+  function quitarFoto() {
+    draft.foto = null;
+    document.getElementById('previewWrap').classList.add('hidden');
+  }
+
+  function guardarHallazgo() {
+    state.hallazgos.push({
+      numero: state.hallazgos.length + 1,
+      cara: state.caraActual,
+      x: draft.x, y: draft.y,
+      relinga: draft.relinga,
+      tipo: draft.tipo,
+      subtipo: draft.tipo === 'rotura' ? 'Rotura' : draft.subtipo,
+      obs: document.getElementById('obsInput').value.trim(),
+      foto: draft.foto
+    });
+    cerrarModal();
+    renderUI();
+  }
+
+  function eliminarHallazgo(idx) {
+    if (!confirm(`¿Eliminar el punto #${state.hallazgos[idx].numero}?`)) return;
+    state.hallazgos.splice(idx, 1);
+    state.hallazgos.forEach((h, i) => h.numero = i + 1);
+    renderUI();
+  }
+
+  function renderLista() {
+    document.getElementById('countHallazgos').textContent = state.hallazgos.length;
+    const el = document.getElementById('listaHallazgos');
+    if (state.hallazgos.length === 0) {
+      el.innerHTML = `<div class="card" style="text-align:center;color:#64748b;">Aún no has marcado hallazgos.<br>Toca sobre el plano de la red arriba para agregar el primero.</div>`;
+      return;
+    }
+    el.innerHTML = state.hallazgos.map((h, i) => {
+      const caraTxt = es30() ? '' : ` • ${CARAS.find(c=>c.id===h.cara).corta}`;
+      const col = h.tipo === 'rotura' ? '#b91c1c' : '#c2410c';
+      return `<div class="item-card">
+        <div class="num-circle" style="background:${col};">${h.numero}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:700; font-size:15px;">${h.subtipo}${caraTxt}</div>
+          <div style="font-size:13px; color:#475569;">${h.relinga}</div>
+          ${h.obs ? `<div style="font-size:13px; margin-top:2px;">Obs: ${h.obs}</div>` : ''}
+          ${h.foto ? `<div style="font-size:12px; color:#0D47A1; font-weight:700; margin-top:2px;">📷 Foto adjunta para PDF</div>` : ''}
+        </div>
+        ${h.foto ? `<img src="${h.foto}" class="thumb" />` : ''}
+        <button class="btn-del" onclick="eliminarHallazgo(${i})">🗑️</button>
+      </div>`;
+    }).join('');
+  }
+
+  async function generarPDF() {
+    if (!window.jspdf) { alert('No se pudo cargar el generador PDF (verifica conexión a internet).'); return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+    const ahora = new Date();
+    const p2 = n => String(n).padStart(2, '0');
+    const fecha = `${p2(ahora.getDate())}/${p2(ahora.getMonth()+1)}/${ahora.getFullYear()} ${p2(ahora.getHours())}:${p2(ahora.getMinutes())}`;
+
+    // Encabezado
+    doc.setFillColor(13, 71, 161);
+    doc.roundedRect(12, 12, 186, 26, 2, 2, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(14); doc.setFont(undefined, 'bold');
+    doc.text('INFORME DE INSPECCION - RED LOBERA', 17, 20);
+    doc.setFontSize(10); doc.setFont(undefined, 'normal');
+    doc.text(`Centro: ${state.centro}`, 17, 27);
+    doc.text(`Jaula N°: ${state.jaula}`, 95, 27);
+    doc.text(`Dimension: ${state.dimension} m`, 145, 27);
+    doc.setFontSize(9);
+    doc.text(`Fecha: ${fecha}   |   Total hallazgos: ${state.hallazgos.length}`, 17, 34);
+
+    doc.setTextColor(20, 20, 20); doc.setFontSize(12); doc.setFont(undefined, 'bold');
+    doc.text('1. Plano de Red Lobera y Relingas', 12, 46);
+
+    const linksPendientes = [];
+    let y = 50;
+
+    if (es30()) {
+      const lx = 12, lw = 24, gx = 36, gw = 162, gh = 97.2;
+      const hPared = gh * (4/18), hFondo = gh * (10/18);
+      // Etiquetas izq
+      doc.setFillColor(14, 111, 110);
+      doc.roundedRect(lx+1, y + hPared/2 - 5, lw-3, 10, 1.5, 1.5, 'F');
+      doc.roundedRect(lx+1, y + hPared + hFondo + hPared/2 - 5, lw-3, 10, 1.5, 1.5, 'F');
+      doc.setTextColor(255,255,255); doc.setFontSize(6.5); doc.setFont(undefined,'bold');
+      doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, y + hPared/2 - 1, { align: 'center' });
+      doc.text('PARED\n(LATERAL)', lx + lw/2 - 0.5, y + hPared + hFondo + hPared/2 - 1, { align: 'center' });
+
+      doc.setDrawColor(201, 154, 24); doc.setFillColor(255,255,255);
+      doc.roundedRect(lx+1, y + hPared + hFondo/2 - 5, lw-3, 10, 1.5, 1.5, 'FD');
+      doc.setTextColor(140, 100, 0);
+      doc.text('FONDO\nLOBERO', lx + lw/2 - 0.5, y + hPared + hFondo/2 - 1, { align: 'center' });
+
+      // Cuadrícula 30x18
+      doc.setFillColor(221, 243, 236); doc.rect(gx, y, gw, hPared, 'F');
+      doc.setFillColor(253, 232, 166); doc.rect(gx, y + hPared, gw, hFondo, 'F');
+      doc.setFillColor(221, 243, 236); doc.rect(gx, y + hPared + hFondo, gw, hPared, 'F');
+
+      doc.setDrawColor(75, 85, 99); doc.setLineWidth(0.2);
+      for (let c = 1; c < 30; c++) { if (c % 5 !== 0) doc.line(gx + gw*(c/30), y, gx + gw*(c/30), y + gh); }
+      for (let r = 1; r < 18; r++) { if (r !== 4 && r !== 14) doc.line(gx, y + gh*(r/18), gx + gw, y + gh*(r/18)); }
+
+      doc.setDrawColor(17, 24, 39); doc.setLineWidth(0.6);
+      for (let c = 0; c <= 30; c += 5) { if (c !== 15) doc.line(gx + gw*(c/30), y, gx + gw*(c/30), y + gh); }
+      [0, hPared, hPared + hFondo, gh].forEach(dy => doc.line(gx, y + dy, gx + gw, y + dy));
+
+      doc.setFillColor(250, 204, 21); doc.setDrawColor(133, 77, 14); doc.setLineWidth(0.3);
+      doc.rect(gx + gw*0.5 - 1, y, 2, gh, 'FD');
+
+      state.hallazgos.forEach(item => {
+        const mx = gx + item.x * gw, my = y + item.y * gh;
+        doc.setFillColor(item.tipo === 'rotura' ? 185 : 194, item.tipo === 'rotura' ? 28 : 65, item.tipo === 'rotura' ? 28 : 12);
+        doc.setDrawColor(255,255,255); doc.setLineWidth(0.4);
+        doc.circle(mx, my, 2.7, 'FD');
+        doc.setTextColor(255,255,255); doc.setFontSize(7); doc.setFont(undefined,'bold');
+        doc.text(String(item.numero), mx, my + 0.9, { align: 'center' });
+        if (item.foto) linksPendientes.push({ page: 1, x: mx - 3, y: my - 3, w: 6, h: 6, num: item.numero });
+      });
+      y += gh + 5;
+    } else {
+      const cw = 59, ch = 40;
+      CARAS.forEach((c, idx) => {
+        const col = idx % 3, row = Math.floor(idx / 3);
+        const cx = 12 + col * 63.5, cy = y + row * 48;
+        doc.setTextColor(20,20,20); doc.setFontSize(8.5); doc.setFont(undefined,'bold');
+        doc.text(c.corta, cx + cw/2, cy - 1.5, { align: 'center' });
+        doc.setDrawColor(13, 71, 161); doc.setLineWidth(0.4); doc.rect(cx, cy, cw, ch);
+        doc.setDrawColor(210, 220, 235); doc.setLineWidth(0.15);
+        for (let i = 1; i < 8; i++) doc.line(cx + cw*(i/8), cy, cx + cw*(i/8), cy + ch);
+        for (let j = 1; j < 6; j++) doc.line(cx, cy + ch*(j/6), cx + cw, cy + ch*(j/6));
+        state.hallazgos.filter(h => h.cara === c.id).forEach(item => {
+          const mx = cx + item.x * cw, my = cy + item.y * ch;
+          doc.setFillColor(item.tipo === 'rotura' ? 185 : 194, item.tipo === 'rotura' ? 28 : 65, item.tipo === 'rotura' ? 28 : 12);
+          doc.circle(mx, my, 2.3, 'F');
+          doc.setTextColor(255,255,255); doc.setFontSize(6.5);
+          doc.text(String(item.numero), mx, my + 0.8, { align: 'center' });
+          if (item.foto) linksPendientes.push({ page: 1, x: mx - 2.5, y: my - 2.5, w: 5, h: 5, num: item.numero });
+        });
+      });
+      y += 96;
+    }
+
+    doc.setFontSize(8); doc.setTextColor(80, 80, 80); doc.setFont(undefined, 'normal');
+    doc.text('Simbologia: Rojo = Rotura  |  Naranjo = Resto naufrago  |  Clic en "Ver Foto" o en el numero del plano para ir a la foto.', 12, y);
+    y += 8;
+
+    // Tabla de hallazgos
+    doc.setTextColor(20, 20, 20); doc.setFontSize(12); doc.setFont(undefined, 'bold');
+    doc.text('2. Detalle de Hallazgos', 12, y); y += 4;
+
+    const textLinks = [];
+    if (state.hallazgos.length === 0) {
+      doc.setFontSize(10); doc.setFont(undefined, 'normal');
+      doc.text('Sin roturas ni restos naufragos registrados.', 12, y + 6);
+    } else {
+      const cols = [12, 23, 88, 120, 170, 198];
+      const drawHeader = py => {
+        doc.setFillColor(227, 242, 253); doc.setDrawColor(160,160,160); doc.setLineWidth(0.2);
+        doc.rect(12, py, 186, 7, 'FD');
+        doc.setTextColor(20,20,20); doc.setFontSize(8.5); doc.setFont(undefined,'bold');
+        ['N°', 'Ubicacion / Relinga', 'Tipo', 'Observacion', 'Foto'].forEach((t, i) => doc.text(t, cols[i]+2, py+4.8));
+      };
+      drawHeader(y); y += 7;
+
+      state.hallazgos.forEach(h => {
+        const ubic = es30() ? h.relinga : `${CARAS.find(c=>c.id===h.cara).corta} - ${h.relinga}`;
+        const lUbic = doc.splitTextToSize(ubic, 61);
+        const lObs = doc.splitTextToSize(h.obs || '-', 46);
+        const rowH = Math.max(7, Math.max(lUbic.length, lObs.length) * 4 + 3);
+        if (y + rowH > 282) { doc.addPage(); y = 15; drawHeader(y); y += 7; }
+
+        const curPage = doc.internal.getCurrentPageInfo().pageNumber;
+        doc.setDrawColor(180,180,180); doc.setLineWidth(0.2);
+        for (let i = 0; i < 5; i++) doc.rect(cols[i], y, cols[i+1]-cols[i], rowH);
+
+        doc.setTextColor(20,20,20); doc.setFontSize(8); doc.setFont(undefined,'normal');
+        doc.text(String(h.numero), (cols[0]+cols[1])/2, y + 4.5, { align: 'center' });
+        doc.text(lUbic, cols[1]+1.5, y + 4.5);
+        doc.text(h.subtipo, cols[2]+1.5, y + 4.5);
+        doc.text(lObs, cols[3]+1.5, y + 4.5);
+
+        if (h.foto) {
+          textLinks.push({ page: curPage, x: cols[4]+2, y: y + 4.5, num: h.numero });
+        } else {
+          doc.setTextColor(130,130,130); doc.text('Sin foto', cols[4]+2, y + 4.5);
+        }
+        y += rowH;
+      });
+    }
+
+    // Anexo Fotográfico
+    const conFotos = state.hallazgos.filter(h => h.foto);
+    const fotoPages = {};
+    if (conFotos.length > 0) {
+      doc.addPage();
+      let fy = 18;
+      doc.setTextColor(20,20,20); doc.setFontSize(14); doc.setFont(undefined,'bold');
+      doc.text('3. Anexo Fotografico', 12, fy); fy += 8;
+
+      conFotos.forEach(h => {
+        if (fy + 95 > 285) { doc.addPage(); fy = 18; }
+        const pNum = doc.internal.getCurrentPageInfo().pageNumber;
+        fotoPages[h.numero] = pNum;
+
+        doc.setDrawColor(180,180,180); doc.roundedRect(12, fy, 186, 90, 2, 2);
+        doc.setTextColor(20,20,20); doc.setFontSize(11); doc.setFont(undefined,'bold');
+        doc.text(`Foto #${h.numero} - ${h.subtipo}`, 16, fy + 7);
+
+        doc.setTextColor(21, 101, 192); doc.setFontSize(9); doc.setFont(undefined,'normal');
+        doc.textWithLink('Volver al resumen', 165, fy + 7, { pageNumber: 1 });
+
+        doc.setTextColor(90,90,90); doc.setFontSize(8.5);
+        doc.text(`Ubicacion: ${h.relinga}${h.obs ? ' | Obs: ' + h.obs : ''}`, 16, fy + 13);
+        doc.addImage(h.foto, 'JPEG', 45, fy + 16, 120, 70, undefined, 'FAST');
+        fy += 96;
+      });
+    }
+
+    // Insertar hipervínculos internos con la página exacta de cada foto
+    linksPendientes.forEach(lk => {
+      if (fotoPages[lk.num]) {
+        doc.setPage(lk.page);
+        doc.link(lk.x, lk.y, lk.w, lk.h, { pageNumber: fotoPages[lk.num] });
+      }
+    });
+    textLinks.forEach(tl => {
+      if (fotoPages[tl.num]) {
+        doc.setPage(tl.page);
+        const txt = `Ver Foto #${tl.num}`;
+        doc.setTextColor(21, 101, 192); doc.setFontSize(8); doc.setFont(undefined,'bold');
+        doc.textWithLink(txt, tl.x, tl.y, { pageNumber: fotoPages[tl.num] });
+        const tw = doc.getTextWidth(txt);
+        doc.setDrawColor(21, 101, 192); doc.setLineWidth(0.25);
+        doc.line(tl.x, tl.y + 0.7, tl.x + tw, tl.y + 0.7);
+      }
+    });
+
+    const nombre = `Informe_Lobera_${state.centro.replace(/\s+/g,'_')}_J${state.jaula}.pdf`;
+    try {
+      const blob = doc.output('blob');
+      const file = new File([blob], nombre, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: nombre });
+        return;
+      }
+    } catch (_) {}
+    doc.save(nombre);
+  }
+</script>
+</body>
+</html>
