@@ -52,7 +52,7 @@
       border-radius: 11px; background: rgba(255,255,255,0.95); color: #0f172a;
     }
 
-    /* Botones estilo Crystal Glass manteniendo sus colores */
+    /* Botones estilo Crystal Glass */
     .btn, .tab, .tipo-btn, .chip {
       position: relative; overflow: hidden;
       backdrop-filter: blur(14px) saturate(180%);
@@ -196,6 +196,8 @@
       header { padding: 14px 32px; }
       .solo-pc { display: inline-flex; }
       .footer-pdf { display: none; }
+      #pantallaPiloto .container { max-width: 540px; margin-top: 36px; }
+      #pantallaPiloto .card { padding: 28px; }
       #pantallaDatos .container { max-width: 700px; margin-top: 26px; }
       #pantallaDatos .card { padding: 26px 28px; }
       .form-grid-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -216,8 +218,8 @@
 </head>
 <body>
 
-  <!-- PANTALLA 1 -->
-  <div id="pantallaDatos">
+  <!-- PANTALLA 0: SELECCIÓN DE PILOTO -->
+  <div id="pantallaPiloto">
     <header>
       <div class="hdr-brand">
         <div class="hdr-glass-icon">🕸️</div>
@@ -229,7 +231,45 @@
     </header>
     <div class="container">
       <div class="card">
-        <div class="info-box">Paso 1: Completa los datos del centro, módulos y jaulas.</div>
+        <div class="info-box">Paso 1: Selecciona el piloto a cargo de la inspección.</div>
+
+        <label for="pilotoSelect">Piloto</label>
+        <select id="pilotoSelect">
+          <option value="" disabled selected>Selecciona un piloto...</option>
+          <option value="Carlos Muñoz">Carlos Muñoz</option>
+          <option value="Rodrigo Soto">Rodrigo Soto</option>
+          <option value="Sebastián Vargas">Sebastián Vargas</option>
+          <option value="Matías Contreras">Matías Contreras</option>
+          <option value="Felipe Paredes">Felipe Paredes</option>
+          <option value="Andrés Morales">Andrés Morales</option>
+          <option value="Cristian Alarcón">Cristian Alarcón</option>
+          <option value="Gonzalo Vera">Gonzalo Vera</option>
+          <option value="Ignacio Silva">Ignacio Silva</option>
+          <option value="Patricio Herrera">Patricio Herrera</option>
+        </select>
+
+        <div style="margin-top:24px;">
+          <button class="btn btn-verde" onclick="irADatosCentro()">SIGUIENTE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 1: DATOS DEL CENTRO -->
+  <div id="pantallaDatos" class="hidden">
+    <header>
+      <div class="hdr-brand">
+        <div class="hdr-glass-icon">🕸️</div>
+        <div>
+          <h1>Inspección Red Lobera</h1>
+          <small id="hdrPilotoDatos">Piloto: -</small>
+        </div>
+      </div>
+      <button class="btn btn-sec" onclick="volverAPiloto()">Cambiar piloto</button>
+    </header>
+    <div class="container">
+      <div class="card">
+        <div class="info-box">Paso 2: Completa los datos del centro, módulos y jaulas.</div>
 
         <div class="form-grid-pc">
           <div>
@@ -272,7 +312,7 @@
     </div>
   </div>
 
-  <!-- PANTALLA 2 -->
+  <!-- PANTALLA 2: PLANO Y EVENTOS -->
   <div id="pantallaPlano" class="hidden">
     <header>
       <div class="hdr-brand">
@@ -367,7 +407,7 @@
 
 <script>
   let state = {
-    centro: '', cantModulos: 2, cant100: 0, cant200: 0,
+    piloto: '', centro: '', cantModulos: 2, cant100: 0, cant200: 0,
     modulos: [], dimension: '30x30', caraActual: 'cara1', jaulaActual: '101', hallazgos: []
   };
   let draft = { editIndex: null, modulo: 100, x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
@@ -383,6 +423,20 @@
   function es30() { return state.dimension === '30x30'; }
   function ladoMetros() { return state.dimension === '30x30' ? 30 : (state.dimension === '20x20' ? 20 : 40); }
   function esPC() { return window.innerWidth >= 960; }
+
+  function irADatosCentro() {
+    const p = document.getElementById('pilotoSelect').value;
+    if (!p) { alert('Por favor selecciona un Piloto antes de continuar.'); return; }
+    state.piloto = p;
+    document.getElementById('hdrPilotoDatos').textContent = `Piloto: ${p}`;
+    document.getElementById('pantallaPiloto').classList.add('hidden');
+    document.getElementById('pantallaDatos').classList.remove('hidden');
+  }
+
+  function volverAPiloto() {
+    document.getElementById('pantallaDatos').classList.add('hidden');
+    document.getElementById('pantallaPiloto').classList.remove('hidden');
+  }
 
   function onCambioCantModulos() {
     const cantMod = parseInt(document.getElementById('cantModulos').value, 10);
@@ -445,7 +499,7 @@
     document.getElementById('pantallaDatos').classList.add('hidden');
     document.getElementById('pantallaPlano').classList.remove('hidden');
     document.getElementById('hdrTitulo').textContent = `${c} • ${cantMod} ${cantMod === 1 ? 'Módulo' : 'Módulos'}`;
-    document.getElementById('hdrSub').textContent = `Dimensión: ${d} m`;
+    document.getElementById('hdrSub').textContent = `Piloto: ${state.piloto} • Dimensión: ${d} m`;
 
     if (!es30()) {
       const sel = document.getElementById('jaulaSelect');
@@ -838,20 +892,22 @@
     const fecha = `${p2(ahora.getDate())}/${p2(ahora.getMonth()+1)}/${ahora.getFullYear()} ${p2(ahora.getHours())}:${p2(ahora.getMinutes())}`;
 
     doc.setFillColor(14, 116, 144);
-    doc.roundedRect(12, 12, 186, 26, 2, 2, 'F');
+    doc.roundedRect(12, 12, 186, 28, 2, 2, 'F');
     doc.setTextColor(255,255,255); doc.setFontSize(14); doc.setFont(undefined,'bold');
     doc.text('INFORME DE INSPECCION - RED LOBERA', 17, 20);
     doc.setFontSize(10); doc.setFont(undefined,'normal');
     doc.text(`Centro: ${state.centro}`, 17, 27);
-    doc.text(`Modulos: ${state.cantModulos} (${state.modulos.map(m=>m.codigo).join(' y ')})`, 90, 27);
+    doc.text(`Modulos: ${state.cantModulos} (${state.modulos.map(m=>m.codigo).join(' y ')})`, 88, 27);
     doc.text(`Dimension: ${state.dimension} m`, 152, 27);
     doc.setFontSize(9);
-    doc.text(`Fecha: ${fecha}   |   Total hallazgos: ${state.hallazgos.length}`, 17, 34);
+    doc.text(`Piloto: ${state.piloto}`, 17, 34.5);
+    doc.text(`Fecha: ${fecha}`, 88, 34.5);
+    doc.text(`Total hallazgos: ${state.hallazgos.length}`, 152, 34.5);
 
     const linksPendientes = [];
     const textLinks = [];
     const modPageMap = {};
-    let y = 45;
+    let y = 47;
 
     const dibujarTablaModulo = (lista, tituloTabla) => {
       if (y + 18 > 282) { doc.addPage(); y = 16; }
