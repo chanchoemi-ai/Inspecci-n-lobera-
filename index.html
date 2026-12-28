@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Inspección Red Lobera</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0e7490" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root { --azul: #0D47A1; --verde: #1B5E20; }
@@ -32,6 +35,12 @@
     }
     header h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
     header small { display: block; color: #334155; font-size: 12.5px; margin-top: 1px; font-weight: 600; }
+    .offline-pill {
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 20px;
+      background: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.9);
+      color: #334155; white-space: nowrap;
+    }
+    .offline-pill.ok { color: #166534; background: rgba(220,252,231,0.85); border-color: rgba(134,239,172,0.8); }
 
     .container { max-width: 840px; margin: 0 auto; padding: 14px; }
     .container.con-footer { padding-bottom: 86px; }
@@ -46,13 +55,16 @@
       background: rgba(224,242,254,0.75); border: 1px solid rgba(125,211,252,0.8);
       color: #0369a1; padding: 11px 14px; border-radius: 11px; font-weight: 600; margin-bottom: 14px; font-size: 14.5px;
     }
+    .resume-box {
+      background: rgba(220,252,231,0.85); border: 1px solid rgba(134,239,172,0.9);
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 16px;
+    }
     label { display: block; font-weight: 700; margin: 13px 0 6px; font-size: 15px; color: #1e293b; }
     input[type="text"], input[type="number"], select, textarea {
       width: 100%; padding: 12px 14px; font-size: 16px; border: 1.5px solid #cbd5e1;
       border-radius: 11px; background: rgba(255,255,255,0.95); color: #0f172a;
     }
 
-    /* Botones estilo Crystal Glass */
     .btn, .tab, .tipo-btn, .chip {
       position: relative; overflow: hidden;
       backdrop-filter: blur(14px) saturate(180%);
@@ -228,9 +240,18 @@
           <small>Control de Redes y Relingas</small>
         </div>
       </div>
+      <span id="offlineStatus" class="offline-pill">⏳ Cargando offline...</span>
     </header>
     <div class="container">
       <div class="card">
+        <div id="resumeBanner" class="resume-box hidden">
+          <div style="font-weight:800; color:#166534; font-size:14px; margin-bottom:6px;" id="resumeTexto"></div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-verde" style="padding:9px; font-size:13.5px;" onclick="continuarInspeccionGuardada()">Continuar inspección</button>
+            <button type="button" class="btn btn-sec" onclick="limpiarInspeccionGuardada()">Nueva</button>
+          </div>
+        </div>
+
         <div class="info-box">Paso 1: Selecciona el piloto a cargo de la inspección.</div>
 
         <label for="pilotoSelect">Piloto</label>
@@ -406,6 +427,7 @@
   </div>
 
 <script>
+  const STORAGE_KEY = 'lobera_inspeccion_v1';
   let state = {
     piloto: '', centro: '', cantModulos: 2, cant100: 0, cant200: 0,
     modulos: [], dimension: '30x30', caraActual: 'cara1', jaulaActual: '101', hallazgos: []
@@ -420,6 +442,75 @@
     { id: 'fondo', corta: 'Fondo', full: 'Fondo de Red' }
   ];
 
+  // Registro de Service Worker para modo 100% Offline
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', async () => {
+      const pill = document.getElementById('offlineStatus');
+      try {
+        await navigator.serviceWorker.register('./sw.js');
+        await navigator.serviceWorker.ready;
+        pill.textContent = '✅ Listo sin internet';
+        pill.classList.add('ok');
+      } catch (_) {
+        pill.textContent = '⚠️ Solo online';
+      }
+    });
+  }
+
+  function guardarEstadoLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function revisarInspeccionGuardada() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && saved.centro && saved.modulos && saved.modulos.length > 0) {
+        document.getElementById('resumeBanner').classList.remove('hidden');
+        document.getElementById('resumeTexto').textContent =
+          `Inspección guardada: ${saved.centro} (${saved.hallazgos ? saved.hallazgos.length : 0} eventos)`;
+      }
+    } catch (_) {}
+  }
+
+  function continuarInspeccionGuardada() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (!saved) return;
+      state = saved;
+      document.getElementById('pilotoSelect').value = state.piloto || '';
+      document.getElementById('centro').value = state.centro || '';
+      document.getElementById('cantModulos').value = String(state.cantModulos || 2);
+      onCambioCantModulos();
+      document.getElementById('cantJaulas100').value = state.cant100 || '';
+      document.getElementById('cantJaulas200').value = state.cant200 || '';
+      document.getElementById('dimension').value = state.dimension || '30x30';
+
+      document.getElementById('pantallaPiloto').classList.add('hidden');
+      document.getElementById('pantallaDatos').classList.add('hidden');
+      document.getElementById('pantallaPlano').classList.remove('hidden');
+      document.getElementById('hdrTitulo').textContent = `${state.centro} • ${state.cantModulos} ${state.cantModulos === 1 ? 'Módulo' : 'Módulos'}`;
+      document.getElementById('hdrSub').textContent = `Piloto: ${state.piloto} • Dimensión: ${state.dimension} m`;
+
+      if (!es30()) {
+        const sel = document.getElementById('jaulaSelect');
+        sel.innerHTML = '';
+        state.modulos.forEach(m => m.todas.forEach(n => {
+          sel.innerHTML += `<option value="${n}">Módulo ${m.codigo} - Jaula ${n}</option>`;
+        }));
+      }
+      renderUI();
+    } catch (_) {}
+  }
+
+  function limpiarInspeccionGuardada() {
+    if (!confirm('¿Borrar la inspección guardada y empezar una nueva?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state.hallazgos = [];
+    document.getElementById('resumeBanner').classList.add('hidden');
+  }
+
   function es30() { return state.dimension === '30x30'; }
   function ladoMetros() { return state.dimension === '30x30' ? 30 : (state.dimension === '20x20' ? 20 : 40); }
   function esPC() { return window.innerWidth >= 960; }
@@ -428,6 +519,7 @@
     const p = document.getElementById('pilotoSelect').value;
     if (!p) { alert('Por favor selecciona un Piloto antes de continuar.'); return; }
     state.piloto = p;
+    guardarEstadoLocal();
     document.getElementById('hdrPilotoDatos').textContent = `Piloto: ${p}`;
     document.getElementById('pantallaPiloto').classList.add('hidden');
     document.getElementById('pantallaDatos').classList.remove('hidden');
@@ -495,6 +587,7 @@
     state.centro = c; state.cantModulos = cantMod;
     state.cant100 = c100; state.cant200 = c200; state.modulos = mods; state.dimension = d;
     state.caraActual = 'cara1'; state.jaulaActual = String(mods[0].inicio);
+    guardarEstadoLocal();
 
     document.getElementById('pantallaDatos').classList.add('hidden');
     document.getElementById('pantallaPlano').classList.remove('hidden');
@@ -838,11 +931,11 @@
     reader.onload = e => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 1000, scale = img.width > maxW ? maxW / img.width : 1;
+        const maxW = 900, scale = img.width > maxW ? maxW / img.width : 1;
         const c = document.createElement('canvas');
         c.width = img.width * scale; c.height = img.height * scale;
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        draft.foto = c.toDataURL('image/jpeg', 0.75);
+        draft.foto = c.toDataURL('image/jpeg', 0.7);
         document.getElementById('fotoPreview').src = draft.foto;
         document.getElementById('previewWrap').classList.remove('hidden');
       };
@@ -873,6 +966,7 @@
         obs: obsVal, foto: draft.foto
       });
     }
+    guardarEstadoLocal();
     cerrarModal(); renderUI();
   }
 
@@ -880,11 +974,12 @@
     if (idx < 0 || !confirm(`¿Eliminar el punto #${state.hallazgos[idx].numero}?`)) return;
     state.hallazgos.splice(idx, 1);
     state.hallazgos.forEach((h, i) => h.numero = i + 1);
+    guardarEstadoLocal();
     renderUI();
   }
 
   async function generarPDF() {
-    if (!window.jspdf) { alert('No se pudo cargar el generador PDF (verifica conexión a internet).'); return; }
+    if (!window.jspdf) { alert('Abre la app 1 vez con internet para que quede guardado el generador de PDF.'); return; }
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
     const ahora = new Date();
@@ -1098,6 +1193,7 @@
   }
 
   onCambioCantModulos();
+  revisarInspeccionGuardada();
 </script>
 </body>
 </html>
