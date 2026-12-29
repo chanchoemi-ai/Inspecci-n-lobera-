@@ -80,6 +80,20 @@ input[type="text"], input[type="number"], select, textarea {
 }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--fjord); box-shadow: 0 0 0 3px rgba(29,91,121,0.15); }
 
+.piloto-select-row { display: flex; gap: 8px; align-items: stretch; }
+.piloto-select-row select { flex: 1; min-width: 0; }
+.btn-del-piloto {
+  width: 48px; flex-shrink: 0; border-radius: 11px; cursor: pointer;
+  border: 1.5px solid rgba(217,79,61,0.45); background: rgba(254,226,226,0.78);
+  color: var(--coral-dark); font-size: 18px; display: flex; align-items: center; justify-content: center;
+  transition: transform .12s ease, background .15s ease;
+}
+.btn-del-piloto:hover { background: rgba(254,202,202,0.95); }
+.btn-del-piloto:active { transform: scale(0.96); }
+.piloto-add-row { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
+.piloto-add-row input { flex: 1; min-width: 0; padding: 10px 12px; font-size: 15px; }
+.piloto-add-row .btn-sec { padding: 10px 14px; font-size: 14px; }
+
 .btn, .tipo-btn, .chip, .modo-btn {
   position: relative; overflow: hidden; backdrop-filter: blur(14px) saturate(180%); -webkit-backdrop-filter: blur(14px) saturate(180%);
   transition: transform .12s ease, filter .15s ease, box-shadow .15s ease;
