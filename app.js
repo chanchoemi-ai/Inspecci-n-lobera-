@@ -1,5 +1,5 @@
 const STORAGE_KEY = 'lobera_inspeccion_v1';
-let state = { piloto: '', centro: '', cantModulos: 2, cant100: 0, cant200: 0, modulos: [], dimension: '30x30', relingasH: 9, relingasV: 4, hallazgos: [] };
+let state = { piloto: '', centro: '', cantModulos: 2, cant100: 0, cant200: 0, modulos: [], dimension: '30x30', relingasPared: 3, relingasFondo: 9, relingasV: 4, hallazgos: [] };
 let draft = { editIndex: null, modulo: 100, x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
 let modoPlano = 'evento';
 
@@ -15,9 +15,20 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+function getRelPared() { return Number.isFinite(state.relingasPared) ? Math.max(0, Math.min(20, state.relingasPared)) : 3; }
+function getRelFondo() { return Number.isFinite(state.relingasFondo) ? Math.max(0, Math.min(30, state.relingasFondo)) : 9; }
 function getRelV() { return Number.isFinite(state.relingasV) ? Math.max(0, Math.min(20, state.relingasV)) : 4; }
-function getRelH() { return Number.isFinite(state.relingasH) ? Math.max(0, Math.min(30, state.relingasH)) : 9; }
 function getSeparadores(mod) { return Array.isArray(mod.separadores) ? mod.separadores : [0.5]; }
+
+function normalizarStateRelingas() {
+  if (!Number.isFinite(state.relingasPared)) {
+    state.relingasPared = Number.isFinite(state.relingasH) ? Math.round(state.relingasH / 3) : 3;
+  }
+  if (!Number.isFinite(state.relingasFondo)) {
+    state.relingasFondo = Number.isFinite(state.relingasH) ? state.relingasH : 9;
+  }
+  if (!Number.isFinite(state.relingasV)) state.relingasV = 4;
+}
 
 function guardarEstadoLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
 
@@ -36,8 +47,7 @@ function continuarInspeccionGuardada() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!saved) return;
     state = saved;
-    if (!Number.isFinite(state.relingasH)) state.relingasH = 9;
-    if (!Number.isFinite(state.relingasV)) state.relingasV = 4;
+    normalizarStateRelingas();
     (state.modulos || []).forEach(m => { if (!Array.isArray(m.separadores)) m.separadores = [0.5]; });
     document.getElementById('pilotoSelect').value = state.piloto || '';
     document.getElementById('centro').value = state.centro || '';
@@ -46,7 +56,8 @@ function continuarInspeccionGuardada() {
     document.getElementById('cantJaulas100').value = state.cant100 || '';
     document.getElementById('cantJaulas200').value = state.cant200 || '';
     document.getElementById('dimension').value = state.dimension || '30x30';
-    document.getElementById('inpRelH').value = String(getRelH());
+    document.getElementById('inpRelPared').value = String(getRelPared());
+    document.getElementById('inpRelFondo').value = String(getRelFondo());
     document.getElementById('inpRelV').value = String(getRelV());
     document.getElementById('pantallaPiloto').classList.add('hidden');
     document.getElementById('pantallaDatos').classList.add('hidden');
@@ -119,11 +130,11 @@ function irAlPlano() {
   }
   state.centro = c; state.cantModulos = cantMod; state.cant100 = c100; state.cant200 = c200;
   state.modulos = mods; state.dimension = d;
-  if (!Number.isFinite(state.relingasH)) state.relingasH = 9;
-  if (!Number.isFinite(state.relingasV)) state.relingasV = 4;
+  normalizarStateRelingas();
   guardarEstadoLocal();
 
-  document.getElementById('inpRelH').value = String(getRelH());
+  document.getElementById('inpRelPared').value = String(getRelPared());
+  document.getElementById('inpRelFondo').value = String(getRelFondo());
   document.getElementById('inpRelV').value = String(getRelV());
   document.getElementById('pantallaDatos').classList.add('hidden');
   document.getElementById('pantallaPlano').classList.remove('hidden');
@@ -156,16 +167,20 @@ function setModoPlano(m) {
 }
 
 function onCambioRelingas(forzar) {
-  const ih = document.getElementById('inpRelH');
+  const ip = document.getElementById('inpRelPared');
+  const ifon = document.getElementById('inpRelFondo');
   const iv = document.getElementById('inpRelV');
-  const rhStr = ih.value.trim(), rvStr = iv.value.trim();
+  const rpStr = ip.value.trim(), rfStr = ifon.value.trim(), rvStr = iv.value.trim();
   if (forzar) {
-    state.relingasH = Math.max(0, Math.min(30, parseInt(rhStr || '0', 10) || 0));
+    state.relingasPared = Math.max(0, Math.min(20, parseInt(rpStr || '0', 10) || 0));
+    state.relingasFondo = Math.max(0, Math.min(30, parseInt(rfStr || '0', 10) || 0));
     state.relingasV = Math.max(0, Math.min(20, parseInt(rvStr || '0', 10) || 0));
-    ih.value = String(state.relingasH);
+    ip.value = String(state.relingasPared);
+    ifon.value = String(state.relingasFondo);
     iv.value = String(state.relingasV);
   } else {
-    if (rhStr !== '') state.relingasH = Math.max(0, Math.min(30, parseInt(rhStr, 10) || 0));
+    if (rpStr !== '') state.relingasPared = Math.max(0, Math.min(20, parseInt(rpStr, 10) || 0));
+    if (rfStr !== '') state.relingasFondo = Math.max(0, Math.min(30, parseInt(rfStr, 10) || 0));
     if (rvStr !== '') state.relingasV = Math.max(0, Math.min(20, parseInt(rvStr, 10) || 0));
   }
   guardarEstadoLocal();
@@ -248,9 +263,9 @@ function renderUI() {
 
 function dibujarCanvasPlano(mod, cv) {
   const scrollW = cv.closest('.plano-scroll').clientWidth || 280;
-  const relV = getRelV(), relH = getRelH();
+  const relV = getRelV(), relP = getRelPared(), relF = getRelFondo();
   const colsPerSec = relV + 1, totalCols = mod.secs * colsPerSec;
-  const fondoRows = relH + 1, paredRows = Math.round(relH / 3) + 1;
+  const paredRows = relP + 1, fondoRows = relF + 1;
   const w = Math.max(scrollW, mod.secs * Math.max(52, colsPerSec * 11));
   const h = esPC() ? Math.min(340, Math.max(210, Math.round(scrollW * 0.56))) : Math.max(195, Math.round(scrollW * 0.66));
   document.getElementById(`inner_${mod.codigo}`).style.width = w + 'px';
@@ -305,7 +320,7 @@ window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer
 
 function detectarUbicacion(modCodigo, nx, ny) {
   const mod = state.modulos.find(m => m.codigo === modCodigo), idx = Math.min(mod.secs - 1, Math.floor(nx * mod.secs)), jImp = mod.impares[idx], jPar = mod.pares[idx];
-  const relH = getRelH(), rowsFondo = relH + 1, rowsPared = Math.round(relH / 3) + 1;
+  const rowsPared = getRelPared() + 1, rowsFondo = getRelFondo() + 1;
   const yTop = 4 / 18, yBot = 14 / 18;
   let jTxt = '', zona = '';
   if (ny < yTop) {
