@@ -97,7 +97,8 @@
         <div><h1 id="hdrTitulo">Centro</h1><small id="hdrSub">Piloto</small></div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="btn btn-azul solo-pc" onclick="generarPDF()" style="width:auto; padding:9px 16px; font-size:13.5px; border-radius:11px;">📄 GENERAR INFORME PDF</button>
+        <button type="button" class="btn btn-azul solo-pc" onclick="generarPDF()" style="width:auto; padding:9px 14px; font-size:13px; border-radius:11px;">📄 INFORME PDF</button>
+        <button type="button" class="btn btn-verde solo-pc" onclick="generarInformeInteractivo()" style="width:auto; padding:9px 14px; font-size:13px; border-radius:11px;">🌐 INTERACTIVO</button>
         <button type="button" class="btn btn-sec" onclick="volverADatos()">Editar datos</button>
       </div>
     </header>
@@ -108,9 +109,34 @@
         <span><span class="dot" style="background:#D97706;"></span>Resto Náufrago</span>
         <span><span class="dot" style="background:#0B2545;"></span>Con foto</span>
       </div>
+
+      <!-- CONTROLES DE SEPARADOR Y RELINGAS POR JAULA -->
+      <div class="plano-toolbar">
+        <div class="modo-grupo">
+          <button type="button" id="btnModoEvento" class="modo-btn active" onclick="setModoPlano('evento')">📍 Marcar Evento</button>
+          <button type="button" id="btnModoSeparador" class="modo-btn" onclick="setModoPlano('separador')">🟥 Separador (tocar plano)</button>
+        </div>
+        <div class="rel-grupo">
+          <span class="rel-titulo">Relingas por jaula:</span>
+          <label class="rel-item" for="inpRelH">
+            <span>Horiz.</span>
+            <input type="number" id="inpRelH" min="0" max="30" value="9" oninput="onCambioRelingas(false)" onchange="onCambioRelingas(true)" />
+          </label>
+          <label class="rel-item" for="inpRelV">
+            <span>Vert.</span>
+            <input type="number" id="inpRelV" min="0" max="20" value="4" oninput="onCambioRelingas(false)" onchange="onCambioRelingas(true)" />
+          </label>
+        </div>
+      </div>
+
       <div id="modulosContainer"></div>
     </div>
-    <div class="footer-pdf"><button type="button" class="btn btn-azul" onclick="generarPDF()">GENERAR INFORME PDF</button></div>
+    <div class="footer-pdf">
+      <div class="footer-actions">
+        <button type="button" class="btn btn-azul" onclick="generarPDF()">📄 PDF</button>
+        <button type="button" class="btn btn-verde" onclick="generarInformeInteractivo()">🌐 INTERACTIVO</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL HALLAZGO -->
@@ -134,7 +160,7 @@
       </div>
       <label for="obsInput">Observación breve (opcional)</label>
       <textarea id="obsInput" rows="2" placeholder="Ej: Rotura de 40 cm / Tacho atrapado en relinga"></textarea>
-      <label>Foto de respaldo (opcional, saldrá en el PDF con hipervínculo)</label>
+      <label>Foto de respaldo (opcional, saldrá en el informe con acceso directo)</label>
       <div style="display:flex; gap:8px;">
         <label class="btn btn-sec" style="flex:1; margin:0; text-align:center; padding:12px;">📷 Tomar Foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="cargarFoto(event)" /></label>
         <label class="btn btn-sec" style="flex:1; margin:0; text-align:center; padding:12px;">🖼️ Galería<input type="file" accept="image/*" class="hidden" onchange="cargarFoto(event)" /></label>
@@ -167,7 +193,25 @@
     </div>
   </div>
 
-  <div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">v6</div>
+  <!-- MODAL ACCIONES DE INFORME INTERACTIVO -->
+  <div id="modalInteractivoBg" class="modal-bg">
+    <div class="modal">
+      <h2 style="margin:0 0 4px; color:var(--navy);">Informe Interactivo Listo</h2>
+      <div style="font-size:12.5px; color:#1D5B79; font-weight:600; margin-bottom:8px;">Fotos ocultas dentro del archivo: se abren al tocar cada punto del plano.</div>
+      <div id="intNombreArchivo" style="font-size:13px; color:#475569; font-weight:600; margin-bottom:16px; word-break:break-all;"></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="btn btn-verde" onclick="descargarInteractivoActual()">💾 GUARDAR / DESCARGAR (.HTML)</button>
+        <button type="button" class="btn btn-azul" onclick="compartirInteractivoActual()">📤 COMPARTIR (CORREO / WHATSAPP)</button>
+      </div>
+      <div id="intEstadoMsg" class="pdf-msg hidden"></div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button type="button" class="btn btn-sec" style="flex:1; padding:12px;" onclick="verInteractivoActual()">👁️ Abrir ahora</button>
+        <button type="button" class="btn btn-sec" style="flex:1; padding:12px;" onclick="cerrarModalInteractivo()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">v8</div>
   <script>
     window.onerror = function(msg, src, line) {
       alert('Error en ' + src + ' (línea ' + line + '): ' + msg);
@@ -175,6 +219,7 @@
   </script>
   <script src="./app.js" onerror="alert('No cargó app.js')"></script>
   <script src="./pdf.js" onerror="alert('No cargó pdf.js')"></script>
+  <script src="./interactivo.js" onerror="alert('No cargó interactivo.js')"></script>
   <script>
     if (typeof irADatosCentro !== 'function') {
       alert('app.js quedó cortado o con un error al pegarlo.');
