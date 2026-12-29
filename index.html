@@ -117,10 +117,14 @@
           <button type="button" id="btnModoSeparador" class="modo-btn" onclick="setModoPlano('separador')">🟥 Separador (tocar plano)</button>
         </div>
         <div class="rel-grupo">
-          <span class="rel-titulo">Relingas por jaula:</span>
-          <label class="rel-item" for="inpRelH">
-            <span>Horiz.</span>
-            <input type="number" id="inpRelH" min="0" max="30" value="9" oninput="onCambioRelingas(false)" onchange="onCambioRelingas(true)" />
+          <span class="rel-titulo">Relingas (jaula):</span>
+          <label class="rel-item rel-pared" for="inpRelPared">
+            <span>Pared</span>
+            <input type="number" id="inpRelPared" min="0" max="20" value="3" oninput="onCambioRelingas(false)" onchange="onCambioRelingas(true)" />
+          </label>
+          <label class="rel-item rel-fondo" for="inpRelFondo">
+            <span>Fondo</span>
+            <input type="number" id="inpRelFondo" min="0" max="30" value="9" oninput="onCambioRelingas(false)" onchange="onCambioRelingas(true)" />
           </label>
           <label class="rel-item" for="inpRelV">
             <span>Vert.</span>
@@ -211,7 +215,7 @@
     </div>
   </div>
 
-  <div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">v8</div>
+  <div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">v9</div>
   <script>
     window.onerror = function(msg, src, line) {
       alert('Error en ' + src + ' (línea ' + line + '): ' + msg);
