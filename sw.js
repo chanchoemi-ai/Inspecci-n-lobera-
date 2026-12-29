@@ -1,10 +1,11 @@
-const CACHE_NAME = 'lobera-offline-v4';
+const CACHE_NAME = 'lobera-offline-v6';
 const ASSETS = [
   './',
   './index.html',
   './estilos.css',
   './app.js',
   './pdf.js',
+  './interactivo.js',
   './manifest.json',
   './icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
