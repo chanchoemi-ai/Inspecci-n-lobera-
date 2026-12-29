@@ -12,9 +12,10 @@ function escHtml(str) {
 function generarInformeInteractivo() {
   const ahora = new Date(), p2 = n => String(n).padStart(2, '0');
   const fecha = `${p2(ahora.getDate())}/${p2(ahora.getMonth() + 1)}/${ahora.getFullYear()}`;
+  const relP = Number.isFinite(state.relingasPared) ? state.relingasPared : 3;
+  const relF = Number.isFinite(state.relingasFondo) ? state.relingasFondo : 9;
   const relV = Number.isFinite(state.relingasV) ? state.relingasV : 4;
-  const relH = Number.isFinite(state.relingasH) ? state.relingasH : 9;
-  const colsPerSec = relV + 1, fondoRows = relH + 1, paredRows = Math.round(relH / 3) + 1;
+  const colsPerSec = relV + 1, paredRows = relP + 1, fondoRows = relF + 1;
 
   const hallazgos = (state.hallazgos || []).map((h, idx) => ({
     idx, numero: h.numero, modulo: h.modulo, x: h.x, y: h.y,
