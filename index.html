@@ -41,19 +41,16 @@
         </div>
         <div class="info-box">Paso 1: Selecciona el piloto a cargo de la inspección.</div>
         <label for="pilotoSelect">Piloto</label>
-        <select id="pilotoSelect">
-          <option value="" disabled selected>Selecciona un piloto...</option>
-          <option value="Carlos Muñoz">Carlos Muñoz</option>
-          <option value="Rodrigo Soto">Rodrigo Soto</option>
-          <option value="Sebastián Vargas">Sebastián Vargas</option>
-          <option value="Matías Contreras">Matías Contreras</option>
-          <option value="Felipe Paredes">Felipe Paredes</option>
-          <option value="Andrés Morales">Andrés Morales</option>
-          <option value="Cristian Alarcón">Cristian Alarcón</option>
-          <option value="Gonzalo Vera">Gonzalo Vera</option>
-          <option value="Ignacio Silva">Ignacio Silva</option>
-          <option value="Patricio Herrera">Patricio Herrera</option>
-        </select>
+        <div class="piloto-select-row">
+          <select id="pilotoSelect">
+            <option value="" disabled selected>Selecciona un piloto...</option>
+          </select>
+          <button type="button" class="btn-del-piloto" title="Eliminar piloto seleccionado" onclick="eliminarPilotoSeleccionado()">🗑️</button>
+        </div>
+        <div class="piloto-add-row">
+          <input type="text" id="nuevoPilotoInput" placeholder="Agregar nuevo piloto..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarPiloto();}" />
+          <button type="button" class="btn btn-sec" onclick="agregarPiloto()">➕ Agregar</button>
+        </div>
         <div style="margin-top:22px;"><button type="button" class="btn btn-verde" onclick="irADatosCentro()">SIGUIENTE</button></div>
       </div>
     </div>
@@ -215,7 +212,7 @@
     </div>
   </div>
 
-  <div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">v9</div>
+  <div style="text-align:center; font-size:11px; color:#64748b; padding:6px;">v10</div>
   <script>
     window.onerror = function(msg, src, line) {
       alert('Error en ' + src + ' (línea ' + line + '): ' + msg);
