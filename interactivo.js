@@ -39,6 +39,7 @@ function generarInformeInteractivo() {
     const yTop = svgH * (4 / 18), yBot = svgH * (14 / 18), hPared = yTop, hFondo = yBot - yTop;
     const totalCols = secs * colsPerSec;
     const seps = Array.isArray(mod.separadores) ? mod.separadores : [0.5];
+    const inv = !!mod.invertido, topArr = inv ? mod.pares : mod.impares, botArr = inv ? mod.impares : mod.pares;
 
     const sepRowHtml = seps.length > 0
       ? `<div class="sep-row">${seps.map(sx => `<span class="sep-tag" style="left:clamp(32px, ${(sx * 100).toFixed(2)}%, calc(100% - 32px));">SEPARADOR</span>`).join('')}</div>`
@@ -46,8 +47,8 @@ function generarInformeInteractivo() {
 
     let topBoxes = '', botBoxes = '';
     for (let i = 0; i < secs; i++) {
-      topBoxes += mod.impares[i] !== undefined ? `<div class="j-box">${mod.impares[i]}</div>` : `<div class="j-box vacia">-</div>`;
-      botBoxes += mod.pares[i] !== undefined ? `<div class="j-box">${mod.pares[i]}</div>` : `<div class="j-box vacia">-</div>`;
+      topBoxes += topArr[i] !== undefined ? `<div class="j-box">${topArr[i]}</div>` : `<div class="j-box vacia">-</div>`;
+      botBoxes += botArr[i] !== undefined ? `<div class="j-box">${botArr[i]}</div>` : `<div class="j-box vacia">-</div>`;
     }
 
     let gridLines = '';
