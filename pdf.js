@@ -46,9 +46,10 @@ function generarPDF() {
 
   const linksPendientes = [], textLinks = [], modPageMap = {};
   let y = 51;
+  const relP = Number.isFinite(state.relingasPared) ? state.relingasPared : 3;
+  const relF = Number.isFinite(state.relingasFondo) ? state.relingasFondo : 9;
   const relV = Number.isFinite(state.relingasV) ? state.relingasV : 4;
-  const relH = Number.isFinite(state.relingasH) ? state.relingasH : 9;
-  const colsPerSec = relV + 1, fondoRows = relH + 1, paredRows = Math.round(relH / 3) + 1;
+  const colsPerSec = relV + 1, paredRows = relP + 1, fondoRows = relF + 1;
 
   const dibujarTablaModulo = (lista, tituloTabla) => {
     if (y + 18 > 278) { doc.addPage(); y = 16; }
