@@ -1,4 +1,11 @@
 const STORAGE_KEY = 'lobera_inspeccion_v1';
+const PILOTOS_KEY = 'lobera_pilotos_v1';
+const PILOTOS_DEFAULT = [
+  'Carlos Muñoz', 'Rodrigo Soto', 'Sebastián Vargas', 'Matías Contreras', 'Felipe Paredes',
+  'Andrés Morales', 'Cristian Alarcón', 'Gonzalo Vera', 'Ignacio Silva', 'Patricio Herrera'
+];
+
+let pilotos = cargarPilotos();
 let state = { piloto: '', centro: '', cantModulos: 2, cant100: 0, cant200: 0, modulos: [], dimension: '30x30', relingasPared: 3, relingasFondo: 9, relingasV: 4, hallazgos: [] };
 let draft = { editIndex: null, modulo: 100, x: 0, y: 0, relinga: '', tipo: 'rotura', subtipo: 'Tacho', foto: null };
 let modoPlano = 'evento';
@@ -13,6 +20,67 @@ if ('serviceWorker' in navigator) {
       pill.classList.add('ok');
     } catch (_) { pill.textContent = '⚠️ Solo online'; }
   });
+}
+
+function cargarPilotos() {
+  try {
+    const raw = localStorage.getItem(PILOTOS_KEY);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (_) {}
+  return [...PILOTOS_DEFAULT];
+}
+
+function guardarPilotos() {
+  try { localStorage.setItem(PILOTOS_KEY, JSON.stringify(pilotos)); } catch (_) {}
+}
+
+function renderPilotos(seleccionar) {
+  const sel = document.getElementById('pilotoSelect');
+  const prev = seleccionar !== undefined ? seleccionar : sel.value;
+  sel.innerHTML = '';
+  const ph = document.createElement('option');
+  ph.value = ''; ph.disabled = true; ph.selected = !prev;
+  ph.textContent = pilotos.length === 0 ? 'Lista vacía — agrega un piloto abajo' : 'Selecciona un piloto...';
+  sel.appendChild(ph);
+
+  pilotos.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = p;
+    sel.appendChild(opt);
+  });
+  if (prev && pilotos.includes(prev)) sel.value = prev;
+  else sel.value = '';
+}
+
+function agregarPiloto() {
+  const inp = document.getElementById('nuevoPilotoInput');
+  const nombre = inp.value.trim().replace(/\s+/g, ' ');
+  if (!nombre) { alert('Escribe el nombre del piloto que deseas agregar.'); inp.focus(); return; }
+  const existe = pilotos.find(p => p.toLowerCase() === nombre.toLowerCase());
+  if (existe) {
+    renderPilotos(existe);
+    inp.value = '';
+    alert(`"${existe}" ya está en la lista y quedó seleccionado.`);
+    return;
+  }
+  pilotos.push(nombre);
+  guardarPilotos();
+  renderPilotos(nombre);
+  inp.value = '';
+}
+
+function eliminarPilotoSeleccionado() {
+  const sel = document.getElementById('pilotoSelect');
+  const nombre = sel.value;
+  if (!nombre) { alert('Selecciona primero en la lista el piloto que deseas eliminar.'); return; }
+  if (!confirm(`¿Eliminar a "${nombre}" de la lista de pilotos?`)) return;
+  pilotos = pilotos.filter(p => p !== nombre);
+  guardarPilotos();
+  if (state.piloto === nombre) state.piloto = '';
+  renderPilotos('');
 }
 
 function getRelPared() { return Number.isFinite(state.relingasPared) ? Math.max(0, Math.min(20, state.relingasPared)) : 3; }
@@ -49,6 +117,7 @@ function continuarInspeccionGuardada() {
     state = saved;
     normalizarStateRelingas();
     (state.modulos || []).forEach(m => { if (!Array.isArray(m.separadores)) m.separadores = [0.5]; });
+    renderPilotos();
     document.getElementById('pilotoSelect').value = state.piloto || '';
     document.getElementById('centro').value = state.centro || '';
     document.getElementById('cantModulos').value = String(state.cantModulos || 2);
@@ -404,6 +473,7 @@ function eliminarHallazgo(idx) {
   guardarEstadoLocal(); renderUI();
 }
 
+renderPilotos();
 onCambioCantModulos();
 revisarInspeccionGuardada();
 // FIN_APP
