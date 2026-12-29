@@ -96,6 +96,7 @@ function generarPDF() {
     doc.setTextColor(...INK); doc.setFontSize(9.5); doc.text(`Jaulas ${mod.inicio} al ${mod.codigo + mod.cantidad}  (${state.dimension} m)`, 40, y + 0.2); y += 4.5;
 
     const secs = mod.secs, totalCols = secs * colsPerSec, lx = 12, lw = 24, gx = 36, gw = 162, gh = 76, boxH = 5.5;
+    const inv = !!mod.invertido, topArr = inv ? mod.pares : mod.impares, botArr = inv ? mod.impares : mod.pares;
     const seps = Array.isArray(mod.separadores) ? mod.separadores : [0.5];
     if (seps.length > 0) {
       seps.forEach(sx => {
@@ -113,8 +114,8 @@ function generarPDF() {
       doc.setFillColor(237, 244, 250); doc.setDrawColor(...TEAL); doc.setLineWidth(0.3);
       doc.roundedRect(bx + 0.6, y, secW - 1.2, boxH, 0.8, 0.8, 'FD'); doc.roundedRect(bx + 0.6, byBot, secW - 1.2, boxH, 0.8, 0.8, 'FD');
       doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.2);
-      doc.text(mod.impares[i] !== undefined ? String(mod.impares[i]) : '-', bx + secW/2, y + 3.9, { align: 'center' });
-      doc.text(mod.pares[i] !== undefined ? String(mod.pares[i]) : '-', bx + secW/2, byBot + 3.9, { align: 'center' });
+      doc.text(topArr[i] !== undefined ? String(topArr[i]) : '-', bx + secW/2, y + 3.9, { align: 'center' });
+      doc.text(botArr[i] !== undefined ? String(botArr[i]) : '-', bx + secW/2, byBot + 3.9, { align: 'center' });
     }
 
     doc.setFillColor(...TEAL); doc.setDrawColor(...NAVY); doc.setLineWidth(0.25);
