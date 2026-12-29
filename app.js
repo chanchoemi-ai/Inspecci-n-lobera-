@@ -116,7 +116,10 @@ function continuarInspeccionGuardada() {
     if (!saved) return;
     state = saved;
     normalizarStateRelingas();
-    (state.modulos || []).forEach(m => { if (!Array.isArray(m.separadores)) m.separadores = [0.5]; });
+    (state.modulos || []).forEach(m => {
+      if (!Array.isArray(m.separadores)) m.separadores = [0.5];
+      if (typeof m.invertido !== 'boolean') m.invertido = false;
+    });
     renderPilotos();
     document.getElementById('pilotoSelect').value = state.piloto || '';
     document.getElementById('centro').value = state.centro || '';
@@ -173,7 +176,7 @@ function crearModuloObj(codigo, cantidad) {
     if (n % 2 !== 0) imp.push(n); else par.push(n);
   }
   imp.sort((a, b) => a - b); par.sort((a, b) => a - b);
-  return { codigo, inicio: codigo + 1, cantidad, impares: imp, pares: par, todas, secs: Math.max(1, Math.max(imp.length, par.length)), separadores: [0.5] };
+  return { codigo, inicio: codigo + 1, cantidad, impares: imp, pares: par, todas, secs: Math.max(1, Math.max(imp.length, par.length)), separadores: [0.5], invertido: false };
 }
 
 function irAlPlano() {
@@ -195,6 +198,7 @@ function irAlPlano() {
     mods.forEach(nm => {
       const prev = state.modulos.find(pm => pm.codigo === nm.codigo);
       if (prev && Array.isArray(prev.separadores)) nm.separadores = prev.separadores;
+      if (prev && typeof prev.invertido === 'boolean') nm.invertido = prev.invertido;
     });
   }
   state.centro = c; state.cantModulos = cantMod; state.cant100 = c100; state.cant200 = c200;
@@ -231,8 +235,8 @@ function setModoPlano(m) {
   aviso.textContent = m === 'separador'
     ? 'MODO SEPARADOR: Toca el plano para agregar la línea roja, o toca una línea roja existente para quitarla.'
     : (state.cantModulos === 2
-        ? `Planos (${state.dimension} m) separados por Módulo (impares arriba, pares abajo). Toca un punto para registrar.`
-        : `Plano Módulo 100 (${state.dimension} m • impares arriba, pares abajo). Toca un punto para registrar.`);
+        ? `Planos (${state.dimension} m) separados por Módulo. Toca un punto para registrar.`
+        : `Plano Módulo 100 (${state.dimension} m). Toca un punto para registrar.`);
 }
 
 function onCambioRelingas(forzar) {
@@ -252,6 +256,14 @@ function onCambioRelingas(forzar) {
     if (rfStr !== '') state.relingasFondo = Math.max(0, Math.min(30, parseInt(rfStr, 10) || 0));
     if (rvStr !== '') state.relingasV = Math.max(0, Math.min(20, parseInt(rvStr, 10) || 0));
   }
+  guardarEstadoLocal();
+  renderUI();
+}
+
+function toggleOrdenModulo(modCodigo) {
+  const mod = state.modulos.find(m => m.codigo === modCodigo);
+  if (!mod) return;
+  mod.invertido = !mod.invertido;
   guardarEstadoLocal();
   renderUI();
 }
@@ -305,15 +317,19 @@ function renderUI() {
   cont.innerHTML = state.modulos.map(m => {
     const cantPts = state.hallazgos.filter(h => h.modulo === m.codigo).length;
     const seps = getSeparadores(m);
+    const inv = !!m.invertido;
+    const topArr = inv ? m.pares : m.impares;
+    const botArr = inv ? m.impares : m.pares;
+    const txtOrden = inv ? '⇅ Pares ↑ / Impares ↓' : '⇅ Impares ↑ / Pares ↓';
     const sepRowHtml = seps.length > 0
       ? `<div class="sep-row">${seps.map(sx => `<span class="sep-tag" style="left:clamp(32px, ${(sx * 100).toFixed(2)}%, calc(100% - 32px));">SEPARADOR</span>`).join('')}</div>`
       : '';
     let topB = '', botB = '';
     for (let i = 0; i < m.secs; i++) {
-      topB += m.impares[i] !== undefined ? `<div class="jaula-box">${m.impares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
-      botB += m.pares[i] !== undefined ? `<div class="jaula-box">${m.pares[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
+      topB += topArr[i] !== undefined ? `<div class="jaula-box">${topArr[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
+      botB += botArr[i] !== undefined ? `<div class="jaula-box">${botArr[i]}</div>` : `<div class="jaula-box vacia">-</div>`;
     }
-    return `<div class="modulo-card"><div class="modulo-hdr"><span class="modulo-badge">MÓDULO ${m.codigo}</span><span class="modulo-sub">Jaulas ${m.inicio} al ${m.codigo + m.cantidad} • ${state.dimension}m${cantPts > 0 ? ` • ${cantPts} obs.` : ''}</span></div>
+    return `<div class="modulo-card"><div class="modulo-hdr"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><span class="modulo-badge">MÓDULO ${m.codigo}</span><span class="modulo-sub">Jaulas ${m.inicio} al ${m.codigo + m.cantidad} • ${state.dimension}m${cantPts > 0 ? ` • ${cantPts} obs.` : ''}</span></div><button type="button" class="btn-orden ${inv ? 'inv' : ''}" onclick="toggleOrdenModulo(${m.codigo})">${txtOrden}</button></div>
       <div class="${splitClass}"><div class="plano-outer"><div class="labels-col"><div class="labels-pad ${seps.length > 0 ? 'con-sep' : ''}"></div><div class="labels-mid"><div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div><div class="lbl-fondo"><div class="badge-fondo">FONDO<br>LOBERO</div></div><div class="lbl-pared"><div class="badge-pared">PARED<br>(LATERAL)</div></div></div><div class="labels-pad"></div></div>
       <div class="plano-scroll"><div id="inner_${m.codigo}">${sepRowHtml}<div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${topB}</div><canvas id="canvas_${m.codigo}" class="plano-canvas"></canvas><div class="jaulas-row" style="grid-template-columns:repeat(${m.secs},1fr);">${botB}</div></div></div></div>${htmlListaEventosModulo(m.codigo)}</div></div>`;
   }).join('');
@@ -388,21 +404,24 @@ let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!document.getElementById('pantallaPlano').classList.contains('hidden')) renderUI(); }, 100); });
 
 function detectarUbicacion(modCodigo, nx, ny) {
-  const mod = state.modulos.find(m => m.codigo === modCodigo), idx = Math.min(mod.secs - 1, Math.floor(nx * mod.secs)), jImp = mod.impares[idx], jPar = mod.pares[idx];
+  const mod = state.modulos.find(m => m.codigo === modCodigo), idx = Math.min(mod.secs - 1, Math.floor(nx * mod.secs));
+  const inv = !!mod.invertido;
+  const topArr = inv ? mod.pares : mod.impares, botArr = inv ? mod.impares : mod.pares;
+  const jTop = topArr[idx], jBot = botArr[idx];
   const rowsPared = getRelPared() + 1, rowsFondo = getRelFondo() + 1;
   const yTop = 4 / 18, yBot = 14 / 18;
   let jTxt = '', zona = '';
   if (ny < yTop) {
     const f = Math.min(rowsPared, Math.floor((ny / yTop) * rowsPared) + 1);
-    jTxt = jImp !== undefined ? `Jaula ${jImp}` : 'Sector Sup.';
+    jTxt = jTop !== undefined ? `Jaula ${jTop}` : (jBot !== undefined ? `Sector Sup. (Jaula ${jBot})` : 'Sector Sup.');
     zona = `Pared Lateral Sup. (Fila ${f})`;
   } else if (ny < yBot) {
     const f = Math.min(rowsFondo, Math.floor(((ny - yTop) / (yBot - yTop)) * rowsFondo) + 1);
-    jTxt = `Jaula ${ny < 0.5 ? (jImp ?? jPar) : (jPar ?? jImp)}`;
+    jTxt = `Jaula ${ny < 0.5 ? (jTop ?? jBot) : (jBot ?? jTop)}`;
     zona = `Fondo Lobero (Fila ${f})`;
   } else {
     const f = Math.min(rowsPared, Math.floor(((ny - yBot) / (1 - yBot)) * rowsPared) + 1);
-    jTxt = jPar !== undefined ? `Jaula ${jPar}` : `Sector Inf. (Jaula ${jImp})`;
+    jTxt = jBot !== undefined ? `Jaula ${jBot}` : (jTop !== undefined ? `Sector Inf. (Jaula ${jTop})` : 'Sector Inf.');
     zona = `Pared Lateral Inf. (Fila ${f})`;
   }
   if (Math.abs(ny - yTop) <= 0.02) zona = 'Relinga Unión Pared Sup. / Fondo';
